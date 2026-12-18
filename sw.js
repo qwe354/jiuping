@@ -5,13 +5,15 @@
    2. 拦截 ./opfs/<id> 的请求，从浏览器存储（OPFS）读出视频，
       支持 Range（拖动进度条）。
 */
-const CACHE = 'jiuping-v2';
+const CACHE = 'jiuping-v3';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(CACHE).then(c =>
-      Promise.all(ASSETS.map(u => c.add(u).catch(() => {})))
+      Promise.all(ASSETS.map(u =>
+        fetch(u, { cache: 'reload' }).then(r => { if (r && r.ok) return c.put(u, r); }).catch(() => {})
+      ))
     ).then(() => self.skipWaiting())
   );
 });
@@ -82,6 +84,21 @@ self.addEventListener('fetch', e => {
     return;
   }
 
+  const isPage = req.mode === 'navigate' || /\/$|\/index\.html$/i.test(url.pathname);
+  if (isPage) {
+    // 页面本身：先联网拿最新的，断网再用缓存
+    e.respondWith(
+      fetch(req, { cache: 'no-store' }).then(res => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(req).then(h => h || caches.match('./')))
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(req).then(hit => {
       const net = fetch(req).then(res => {
@@ -90,7 +107,7 @@ self.addEventListener('fetch', e => {
           caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
         }
         return res;
-      }).catch(() => hit || caches.match('./index.html'));
+      }).catch(() => hit);
       return hit || net;
     })
   );

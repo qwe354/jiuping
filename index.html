@@ -684,27 +684,41 @@ function getOpfsWorker() {
     const m = e.data || {};
     const w = opfsWait.get(m.id);
     if (!w) return;
+    if (w.arm) w.arm();
     if (m.type === 'progress') { if (w.onProgress) w.onProgress(m.done || 0, m.size || 0); }
-    else if (m.type === 'done') { opfsWait.delete(m.id); w.resolve(); }
-    else if (m.type === 'error') { opfsWait.delete(m.id); w.reject(new Error(m.message || '写入失败')); }
+    else if (m.type === 'done') { clearTimeout(w.timer); opfsWait.delete(m.id); w.resolve(); }
+    else if (m.type === 'error') { clearTimeout(w.timer); opfsWait.delete(m.id); w.reject(new Error(m.message || '写入失败')); }
   };
   opfsWorker.onerror = () => {
-    for (const w of opfsWait.values()) w.reject(new Error('worker 出错'));
+    for (const w of opfsWait.values()) { clearTimeout(w.timer); w.reject(new Error('写入程序出错')); }
     opfsWait.clear();
   };
   return opfsWorker;
 }
-function opfsWrite(id, file, onProgress) {
+function opfsWaitWithTimeout(id, payload, onProgress, ms) {
   return new Promise((resolve, reject) => {
-    opfsWait.set(id, { resolve, reject, onProgress });
-    getOpfsWorker().postMessage({ type: 'write', id, file });
+    const st = { resolve, reject, onProgress, timer: 0 };
+    st.arm = () => {
+      clearTimeout(st.timer);
+      st.timer = setTimeout(() => {
+        if (!opfsWait.has(id)) return;
+        opfsWait.delete(id);
+        try { opfsWorker && opfsWorker.terminate(); } catch (e) {}
+        opfsWorker = null;
+        reject(new Error('写入超时'));
+      }, ms || 90000);
+    };
+    st.arm();
+    opfsWait.set(id, st);
+    try { getOpfsWorker().postMessage(payload); }
+    catch (e) { clearTimeout(st.timer); opfsWait.delete(id); reject(e); }
   });
 }
+function opfsWrite(id, file, onProgress) {
+  return opfsWaitWithTimeout(id, { type: 'write', id, file }, onProgress, 90000);
+}
 function opfsRemove(id) {
-  return new Promise((resolve, reject) => {
-    opfsWait.set(id, { resolve, reject });
-    getOpfsWorker().postMessage({ type: 'remove', id });
-  });
+  return opfsWaitWithTimeout(id, { type: 'remove', id }, null, 15000);
 }
 
 async function opfsBlobUrl(it) {
@@ -771,7 +785,7 @@ async function storeFiles(list) {
   storing = true;
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 
-  let ok = 0, skip = 0, fail = 0;
+  let ok = 0, skip = 0, fail = 0, lastErr = '';
   spShow('正在存进九瓶…', '', 0);
 
   for (let k = 0; k < vids.length; k++) {
@@ -796,6 +810,7 @@ async function storeFiles(list) {
       if (pr.dur) { meta.dur = pr.dur; saveDisk(); }
     } catch (err) {
       fail++;
+      lastErr = String((err && err.message) || err || '');
       console.warn('存进九瓶失败：', file.name, err);
     }
   }
@@ -806,7 +821,7 @@ async function storeFiles(list) {
   const moved = remountMarks();
   renderLib();
   renderMarks();
-  toast(`已存进九瓶 ${ok} 个` + (skip ? `，跳过 ${skip} 个已有的` : '') + (fail ? `，失败 ${fail} 个` : '') + (moved ? `，接上 ${moved} 个书签` : ''));
+  toast(`已存进九瓶 ${ok} 个` + (skip ? `，跳过 ${skip} 个已有的` : '') + (fail ? `，失败 ${fail} 个${lastErr ? '（' + lastErr + '）' : ''}` : '') + (moved ? `，接上 ${moved} 个书签` : ''));
 }
 
 async function removeStored(id) {
@@ -1466,8 +1481,9 @@ function bind() {
   $('smask').onclick = e => { if (e.target === $('smask')) $('smask').classList.remove('on'); };
   $('sPickV').onclick = () => { $('smask').classList.remove('on'); $('pickStoreV').click(); };
   $('sPickD').onclick = () => { $('smask').classList.remove('on'); $('pickStoreD').click(); };
-  $('pickStoreV').onchange = e => { const fs = e.target.files; e.target.value = ''; storeFiles(fs); };
-  $('pickStoreD').onchange = e => { const fs = e.target.files; e.target.value = ''; storeFiles(fs); };
+  // 先把文件列表拷成数组，再清空 input（清空会把 FileList 一起清掉）
+  $('pickStoreV').onchange = e => { const fs = Array.from(e.target.files || []); e.target.value = ''; storeFiles(fs); };
+  $('pickStoreD').onchange = e => { const fs = Array.from(e.target.files || []); e.target.value = ''; storeFiles(fs); };
   $('search').oninput = e => { S.q = e.target.value; renderLib(); };
   $('msearch').oninput = e => { S.mq = e.target.value; renderMarks(); };
 
@@ -1690,7 +1706,7 @@ function boot() {
 
   // 部署到 https（或本机 localhost）时才启用离线缓存与 OPFS 读取
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).catch(() => {});
   }
 }
 boot();
