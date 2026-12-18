@@ -1,0 +1,1699 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="九瓶网页版">
+<meta name="theme-color" content="#0d1117">
+<meta name="format-detection" content="telephone=no">
+<title>九瓶网页版</title>
+<style>
+:root{--bg:#0d1117;--card:#161d26;--card2:#1d2733;--fg:#eef3fa;--dim:#8fa3b8;--mint:#7fe3c8;--mint-d:#123a33;--line:#243040;--red:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;-webkit-user-select:none;user-select:none}
+input{font:inherit;color:inherit}
+.view{display:none;height:100%;height:100dvh;flex-direction:column}
+.view.on{display:flex}
+
+/* ---------- 顶栏 ---------- */
+#bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);flex:0 0 auto}
+#bar h1{font-size:21px;margin:0 6px 0 0;letter-spacing:.5px}
+#bar h1 b{color:var(--mint)}
+#bar h1 i{font-style:normal;font-size:12px;color:var(--dim);margin-left:7px;font-weight:400;letter-spacing:0}
+.tabs{display:flex;gap:4px;background:#111820;border-radius:10px;padding:3px}
+.tabs button{padding:7px 14px;border-radius:8px;color:var(--dim);font-size:14px;white-space:nowrap}
+.tabs button.on{background:var(--card2);color:var(--fg)}
+.tabs button i{font-style:normal;opacity:.6;font-size:12px;margin-left:3px}
+#bar .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;background:var(--card2);font-size:14px;white-space:nowrap}
+.btn.mint{background:var(--mint);color:#06231e;font-weight:600}
+.btn:active{transform:scale(.97)}
+#search{flex:0 1 220px;background:#111820;border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:none;font-size:14px;min-width:0}
+#search:focus{border-color:var(--mint)}
+
+/* ---------- 视频库 ---------- */
+#libScroll{flex:1;overflow-y:auto;padding:16px 14px 40px;-webkit-overflow-scrolling:touch}
+.folder{margin:0 0 22px}
+.folder h2{font-size:14px;color:var(--dim);font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.folder h2 span{font-weight:400;opacity:.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.more{display:block;width:100%;margin-top:11px;padding:12px;border-radius:11px;background:var(--card2);color:var(--mint);font-size:13px;border:1px solid #24303f}
+.more:active{background:#233040}
+.card{background:var(--card);border-radius:14px;overflow:hidden;text-align:left;display:block;width:100%;border:1px solid #1b2430}
+.card:active{background:var(--card2)}
+.thumb{position:relative;aspect-ratio:16/9;background:#0a1016;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#2c3a4a;font-size:30px}
+.thumb .dur{position:absolute;right:7px;bottom:7px;background:rgba(0,0,0,.72);border-radius:5px;padding:1px 6px;font-size:11px;font-variant-numeric:tabular-nums}
+.thumb .mk{position:absolute;left:7px;top:7px;background:rgba(127,227,200,.92);color:#06231e;border-radius:5px;padding:1px 6px;font-size:11px;font-weight:600}
+.card .meta{padding:9px 11px 11px}
+.card .name{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.card .sub{font-size:12px;color:var(--dim);margin-top:4px;font-variant-numeric:tabular-nums}
+#empty{color:var(--dim);text-align:center;padding:80px 20px;line-height:2}
+#empty b{display:block;font-size:17px;color:var(--fg);margin-bottom:8px}
+#empty kbd{background:var(--card2);border-radius:6px;padding:2px 8px;font-size:13px;font-family:inherit}
+
+/* ---------- 书签页 ---------- */
+#mkScroll{flex:1;overflow-y:auto;padding:14px 14px 40px;-webkit-overflow-scrolling:touch}
+.album{background:var(--card);border:1px solid #1b2430;border-radius:14px;margin-bottom:12px;overflow:hidden}
+.album>.head{display:flex;align-items:center;gap:10px;padding:13px 14px;width:100%;text-align:left}
+.album>.head .t{flex:1;min-width:0}
+.album>.head .t b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.album>.head .t small{color:var(--dim);font-size:12px}
+.album>.head .n{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.album>.head .chev{color:var(--dim);transition:transform .18s}
+.album.open>.head .chev{transform:rotate(90deg)}
+.rows{display:none;border-top:1px solid var(--line)}
+.album.open .rows{display:block}
+.row{display:flex;align-items:center;gap:10px;padding:0 8px 0 14px;border-bottom:1px solid #1a2330}
+.row:last-child{border-bottom:0}
+.row .go{flex:1;display:flex;align-items:center;gap:12px;padding:13px 0;text-align:left;min-width:0}
+.row .tm{color:var(--mint);font-size:13px;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.row .ti{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .del{color:#7d8b9c;padding:11px 10px;font-size:13px}
+.row .edit{color:#7d8b9c;padding:11px 10px;font-size:13px}
+.relink{display:block;width:100%;padding:13px 14px;text-align:left;background:rgba(255,180,80,.1);color:#ffc46b;font-size:13px;border-bottom:1px solid #1a2330}
+
+/* ---------- 播放器 ---------- */
+#play{position:fixed;inset:0;background:#000;z-index:50;display:none}
+#play.on{display:block}
+#v{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+#tapLayer{position:absolute;inset:0;z-index:2}
+#hud{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;transition:opacity .22s;background:linear-gradient(180deg,rgba(0,0,0,.82),rgba(0,0,0,.1) 26%,rgba(0,0,0,.1) 62%,rgba(0,0,0,.9))}
+#hud.on{opacity:1}
+#hud>*{pointer-events:auto}
+#top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;
+  padding:calc(env(safe-area-inset-top) + 10px) 14px 10px}
+#top .title{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
+.iconBtn{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:11px;font-size:19px}
+.iconBtn:active{background:rgba(255,255,255,.14)}
+.pill{padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.15);font-size:13px;white-space:nowrap}
+.pill.mint{background:var(--mint);color:#06231e;font-weight:600}
+#mid{position:absolute;top:50%;left:0;right:0;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:44px}
+#mid .iconBtn{width:64px;height:64px;font-size:30px;background:rgba(255,255,255,.1);border-radius:50%}
+#mid .big{width:76px;height:76px;font-size:32px;background:rgba(255,255,255,.18)}
+#bottom{position:absolute;left:0;right:0;bottom:0;padding:0 16px calc(env(safe-area-inset-bottom) + 6px);transition:bottom .22s}
+#curChapter{font-size:13px;color:var(--mint);display:flex;align-items:center;gap:8px;padding:0 2px 4px;min-height:20px}
+#curChapter .rg{color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums}
+#timeline{display:flex;align-items:center;gap:10px;font-size:12px;font-variant-numeric:tabular-nums;color:#cfdae6}
+#seek{-webkit-appearance:none;appearance:none;flex:1;height:26px;background:none;margin:0}
+#seek::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--mint);margin-top:-6px;box-shadow:0 0 0 4px rgba(127,227,200,.22)}
+#seek:disabled{opacity:.4}
+#btnRow{display:flex;align-items:center;gap:2px;padding-top:2px}
+#btnRow .sp{flex:1}
+#btnRow .pill{margin-left:6px}
+
+/* 书签条：浮层常驻 */
+#ribbon{position:absolute;left:10px;right:10px;z-index:6;bottom:calc(env(safe-area-inset-bottom) + 8px);
+  height:46px;display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  background:rgba(6,20,26,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.1);border-radius:9px;transition:bottom .22s}
+#ribbon::-webkit-scrollbar{display:none}
+#ribbon.hide{display:none}
+#ribbon.on-up{bottom:calc(env(safe-area-inset-bottom) + 104px)}
+.tab{flex:0 0 auto;display:flex;align-items:center;padding:0 15px;min-width:52px;height:44px;
+  font-size:15px;color:#fff;white-space:nowrap;border-left:1px solid rgba(255,255,255,.16);position:relative}
+.tab:first-child{border-left:0}
+.tab.sel{background:#215fae;font-weight:700}
+.tab.sel::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff}
+.tab .tm{font-size:12px;opacity:.62;margin-right:6px;font-variant-numeric:tabular-nums}
+
+/* 目录面板 */
+#dir{position:absolute;top:0;right:0;bottom:0;width:min(390px,86vw);z-index:8;
+  background:rgba(12,18,26,.97);backdrop-filter:blur(20px);transform:translateX(102%);transition:transform .22s;
+  display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#dir.on{transform:none}
+#dir .dh{display:flex;align-items:center;gap:10px;padding:12px 14px}
+#dir .dh b{font-size:17px}
+#dir .dh .n{color:var(--dim);font-size:13px}
+#dir .dh .sp{flex:1}
+#dsearch{margin:0 14px 10px;background:#1a2431;border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none;font-size:14px}
+#dlist{flex:1;overflow-y:auto;padding:0 10px calc(env(safe-area-inset-bottom) + 14px);-webkit-overflow-scrolling:touch}
+.drow{display:flex;align-items:center;border-radius:11px;margin-bottom:2px}
+.drow.sel{background:rgba(127,227,200,.14)}
+.drow .go{flex:1;display:flex;align-items:center;gap:11px;padding:12px 6px 12px 12px;text-align:left;min-width:0}
+.drow .go .ic{width:20px;color:var(--dim);flex:0 0 auto}
+.drow.sel .go .ic{color:var(--mint)}
+.drow .go .tx{min-width:0;flex:1}
+.drow .go .tx b{display:block;font-size:14px;font-weight:500;line-height:1.35;word-break:break-word}
+.drow.sel .go .tx b{color:var(--mint);font-weight:600}
+.drow .go .tx small{color:var(--dim);font-size:12px;font-variant-numeric:tabular-nums}
+.drow .pen{color:#7d8b9c;padding:12px 10px;font-size:13px}
+
+/* 编辑器 */
+#mask{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:none;align-items:flex-end;justify-content:center}
+#mask.on{display:flex}
+#sheet{width:min(520px,100%);background:#141c26;border-radius:18px 18px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);
+  border-top:1px solid #263444;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+#sheet h3{margin:0 0 14px;font-size:16px;font-weight:600}
+#sheet label{display:block;font-size:12px;color:var(--dim);margin:12px 0 6px}
+#sheet input{width:100%;background:#1a2431;border:1px solid var(--line);border-radius:11px;padding:13px;outline:none;font-size:16px}
+#sheet input:focus{border-color:var(--mint)}
+#sheet .quick{display:flex;gap:8px;margin-top:8px}
+#sheet .quick button{flex:1;background:#1a2431;border-radius:9px;padding:9px;font-size:13px;color:#b9c8d8}
+#sheet .err{color:var(--red);font-size:12px;margin-top:8px;min-height:16px}
+#sheet .act{display:flex;gap:10px;margin-top:16px}
+#sheet .act button{flex:1;padding:14px;border-radius:12px;font-size:16px}
+#sheet .act .no{background:#1a2431;color:#b9c8d8}
+#sheet .act .yes{background:var(--mint);color:#06231e;font-weight:600}
+#sheet .act .yes:disabled{opacity:.4}
+
+/* 存进九瓶 */
+#smask{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;display:none;align-items:flex-end;justify-content:center}
+#smask.on{display:flex}
+#ssheet{width:min(520px,100%);background:#141c26;border-radius:18px 18px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 18px);
+  border-top:1px solid #263444;animation:up .22s ease-out}
+#ssheet h3{margin:0 0 10px;font-size:17px}
+#ssheet p{margin:0 0 14px;color:var(--dim);font-size:13px;line-height:1.7}
+.sbtn{display:block;width:100%;padding:15px;border-radius:12px;background:#1d2733;margin-bottom:10px;font-size:16px;text-align:center}
+.sbtn:active{background:#26333f}
+.sfoot{font-size:12px!important;opacity:.75;margin-top:2px!important}
+.scancel{display:block;width:100%;padding:14px;color:#8fa3b8;font-size:15px}
+#sprog{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:90;display:none;align-items:center;justify-content:center;padding:24px}
+#sprog.on{display:flex}
+.spcard{width:min(420px,100%);background:#141c26;border:1px solid #263444;border-radius:16px;padding:20px}
+.spt{font-size:15px;font-weight:600;margin-bottom:6px}
+.spn{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:12px}
+.spb{height:8px;border-radius:5px;background:#1d2733;overflow:hidden}
+.spb i{display:block;height:100%;width:0;background:var(--mint);transition:width .2s}
+.spx{font-size:12px;color:var(--dim);margin-top:8px;text-align:right;font-variant-numeric:tabular-nums}
+
+.xdel{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);color:#cfdae6;font-size:12px;display:flex;align-items:center;justify-content:center}
+
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translate(-50%,10px);z-index:95;
+  background:rgba(28,38,50,.97);border:1px solid #2b3a4c;border-radius:12px;padding:11px 18px;font-size:14px;
+  opacity:0;pointer-events:none;transition:.2s;max-width:86vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:700px){
+  #bar{flex-wrap:wrap;padding:8px 10px}
+  #bar h1{font-size:18px}
+  #search{flex:1 1 100%;order:9}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= 视频库 ================= -->
+<section id="lib" class="view on">
+  <div id="bar">
+    <h1>九<b>瓶</b><i>网页版</i></h1>
+    <div class="tabs">
+      <button id="tabLib" class="on">视频库<i id="cntLib">0</i></button>
+      <button id="tabMk">时间书签<i id="cntMk">0</i></button>
+    </div>
+    <div class="sp"></div>
+    <input id="search" type="search" placeholder="搜索视频" autocomplete="off">
+    <button class="btn" id="btnPick">临时打开</button>
+    <button class="btn mint" id="btnStore">存进九瓶</button>
+  </div>
+  <div id="libScroll"><div id="libInner"></div></div>
+  <input type="file" id="pickV" accept="video/*,.mp4,.m4v,.mov" multiple hidden>
+  <input type="file" id="pickStoreV" accept="video/*,.mp4,.m4v,.mov,.mkv,.avi" multiple hidden>
+  <input type="file" id="pickStoreD" webkitdirectory directory multiple hidden>
+</section>
+
+<!-- ================= 书签页 ================= -->
+<section id="marks" class="view">
+  <div id="bar">
+    <h1>时间书签</h1>
+    <div class="sp"></div>
+    <input id="msearch" type="search" placeholder="搜索书签或时间" autocomplete="off">
+    <button class="btn" id="btnImport">导入</button>
+    <button class="btn" id="btnExport">导出</button>
+    <button class="btn" id="btnBack">返回</button>
+  </div>
+  <div id="mkScroll"><div id="mkInner"></div></div>
+  <input type="file" id="pickJson" accept="application/json,.json" hidden>
+</section>
+
+<!-- ================= 播放器 ================= -->
+<section id="play">
+  <video id="v" playsinline webkit-playsinline preload="metadata"></video>
+  <div id="tapLayer"></div>
+
+  <div id="hud">
+    <div id="top">
+      <button class="iconBtn" id="btnClose">✕</button>
+      <div class="title" id="pTitle"></div>
+      <button class="pill" id="btnMode">顺序播放</button>
+      <button class="pill mint" id="btnAdd">＋ 书签</button>
+    </div>
+    <div id="mid">
+      <button class="iconBtn" id="btnBack10">⟲10</button>
+      <button class="iconBtn big" id="btnPlay">▶</button>
+      <button class="iconBtn" id="btnFwd10">10⟳</button>
+    </div>
+    <div id="bottom">
+      <div id="curChapter"></div>
+      <div id="timeline">
+        <span id="tNow">00:00:00</span>
+        <input id="seek" type="range" min="0" max="1000" value="0" step="1">
+        <span id="tAll">00:00:00</span>
+      </div>
+      <div id="btnRow">
+        <button class="iconBtn" id="btnPrev">⏮</button>
+        <button class="iconBtn" id="btnNext">⏭</button>
+        <button class="pill" id="btnSpeed">1×</button>
+        <div class="sp"></div>
+        <button class="pill" id="btnDirP">目录</button>
+        <button class="pill" id="btnAdjust">调时间</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ribbon" class="hide"></div>
+
+  <div id="dir">
+    <div class="dh">
+      <b>书签目录</b><span class="n" id="dCount">0</span>
+      <div class="sp"></div>
+      <button class="iconBtn" id="dAdd">＋</button>
+      <button class="iconBtn" id="dClose">✕</button>
+    </div>
+    <input id="dsearch" type="search" placeholder="搜索书签或时间" autocomplete="off">
+    <div id="dlist"></div>
+  </div>
+</section>
+
+<!-- ================= 编辑器 ================= -->
+<div id="mask">
+  <div id="sheet">
+    <h3 id="sTitle">添加书签</h3>
+    <label>名称</label>
+    <input id="sName" placeholder="片段 00:00:00" autocomplete="off">
+    <label>时间点</label>
+    <input id="sTime" inputmode="numeric" placeholder="00:00:00" autocomplete="off">
+    <div class="quick">
+      <button data-d="-1">−1 秒</button>
+      <button id="sUseNow">用当前播放位置</button>
+      <button data-d="1">+1 秒</button>
+    </div>
+    <div class="err" id="sErr"></div>
+    <div class="act">
+      <button class="no" id="sCancel">取消</button>
+      <button class="yes" id="sSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 存进九瓶 ================= -->
+<div id="smask">
+  <div id="ssheet">
+    <h3>存进九瓶</h3>
+    <p>选一次视频，存进这台设备里。<br>以后每次打开，它们直接就在列表里，不用再选。</p>
+    <button id="sPickV" class="sbtn">选择视频（可以多选）</button>
+    <button id="sPickD" class="sbtn">选择文件夹</button>
+    <p class="sfoot">视频只存在这台设备里，不上传、不联网也能看。</p>
+    <button id="sClose" class="scancel">取消</button>
+  </div>
+</div>
+
+<div id="sprog">
+  <div class="spcard">
+    <div class="spt" id="spTitle">正在存进九瓶…</div>
+    <div class="spn" id="spName"></div>
+    <div class="spb"><i id="spFill"></i></div>
+    <div class="spx" id="spNum">0%</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* =======================================================
+   九瓶 · 网页版（PWA）
+   视频不上传、不复制；书签与进度按「文件名+大小」绑定
+   ======================================================= */
+
+const $ = id => document.getElementById(id);
+const LS_KEY = 'jiuping.lib.v1';
+const LS_PREF = 'jiuping.pref.v1';
+const LS_DISK = 'jiuping.disk.v1';
+const LS_COVERS = 'jiuping.covers.v1';
+const VIDEO_EXT = /\.(mp4|m4v|mov|mpg|mpeg|3gp|3g2|avi|mkv|webm)$/i;
+let COVERS = {};
+
+const S = {
+  files: [],                 // {key,name,path,dir,size,file,url,cover,dur}
+  lib: { marks: [], progress: {}, recent: [] },
+  i: -1,                     // 当前播放索引
+  speed: 1, mode: 1,         // mode 1顺序 2单曲 3列表 0停止 4重复书签
+  pinned: null,              // 重复书签 id
+  resume: true,
+  scrubbing: false,
+  activeId: null,
+  editingId: null,
+  q: '', mq: '',
+  open: new Set(),           // 书签页展开的视频 key
+  srv: false,                // 是否连着本地媒体库
+  rootName: '',
+  expanded: new Set(),       // 库里已展开全部视频的文件夹
+  disk: [],                  // 已存进九瓶（浏览器存储 OPFS）的视频
+  opfsReady: false           // 浏览器是否支持存进九瓶
+};
+
+/* ---------------- 基础工具 ---------------- */
+const fmt = t => {
+  if (!isFinite(t) || t < 0) t = 0;
+  t = Math.floor(t);
+  const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60;
+  return [h, m, s].map(x => String(x).padStart(2, '0')).join(':');
+};
+function parseTime(text) {
+  const raw = String(text || '').trim().replace(/：/g, ':');
+  if (!raw) return null;
+  const parts = raw.split(':');
+  if (parts.length < 1 || parts.length > 3) return null;
+  let total = 0;
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i];
+    if (p === '' || !/^\d+$/.test(p)) return null;
+    const n = Number(p);
+    if (i > 0 && n >= 60) return null;
+    total = total * 60 + n;
+  }
+  return total < 1e8 ? total : null;
+}
+const baseName = p => String(p || '').split('/').pop();
+function dirName(p) {
+  const i = String(p || '').lastIndexOf('/');
+  return i < 0 ? '' : p.slice(0, i);
+}
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('on'), 2200);
+}
+
+/* ---------------- 持久化 ---------------- */
+function saveLib() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S.lib)); }
+  catch (e) { /* 容量满时忽略 */ }
+  if (S.srv) pushMarks();
+}
+
+/* 连着本地媒体库时，书签同步写回服务器 */
+let pushTimer = 0;
+function pushMarks() {
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => {
+    fetch('./api/marks', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(S.lib.marks)
+    }).catch(() => {});
+  }, 600);
+}
+
+/* 探测本地媒体库：成功就切到「打开即有列表」模式 */
+async function tryServer() {
+  try {
+    const r = await fetch('./api/list', { cache: 'no-store' });
+    if (!r.ok) throw new Error('no api');
+    const d = await r.json();
+    if (!d || !Array.isArray(d.videos)) throw new Error('bad json');
+
+    S.srv = true;
+    S.rootName = d.rootName || '';
+    S.files = d.videos.map(v => ({
+      key: v.p + '|' + v.s,
+      name: v.n,
+      path: v.p,
+      dir: v.d || '',
+      size: v.s,
+      url: './media?p=' + encodeURIComponent(v.p),
+      cover: undefined,
+      dur: 0
+    }));
+
+    try {
+      const mr = await fetch('./api/marks', { cache: 'no-store' });
+      if (mr.ok) {
+        const ms = await mr.json();
+        if (Array.isArray(ms) && ms.length) {
+          // 服务器优先，但保留本地独有的
+          const has = new Set(ms.map(m => m.id));
+          const extra = S.lib.marks.filter(m => !has.has(m.id) && !ms.some(x => x.k === m.k && Math.abs(x.t - m.t) < 0.5));
+          S.lib.marks = ms.concat(extra);
+          if (extra.length) pushMarks();
+        } else if (S.lib.marks.length) {
+          pushMarks();
+        }
+      }
+    } catch (e) {}
+
+    document.body.classList.add('srv');
+    applyServerUI();
+    renderLib();
+    renderMarks();
+    return true;
+  } catch (e) {
+    S.srv = false;
+    return false;
+  }
+}
+
+function applyServerUI() {
+  const pick = $('btnPick');
+  const store = $('btnStore');
+  if (S.srv) {
+    pick.textContent = '刷新';
+    pick.onclick = async () => {
+      toast('正在扫描素材文件夹…');
+      try {
+        await fetch('./api/refresh', { cache: 'no-store' });
+        await tryServer();
+        toast(`媒体库已更新，共 ${S.files.length} 个视频`);
+      } catch (e) { toast('刷新失败'); }
+    };
+    if (store) store.style.display = 'none';
+    $('search').placeholder = `搜索 ${S.rootName || '素材'} 里的视频`;
+  } else {
+    if (store) store.style.display = S.opfsReady ? '' : 'none';
+  }
+}
+function loadLib() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      S.lib.marks = Array.isArray(d.marks) ? d.marks : [];
+      S.lib.progress = d.progress && typeof d.progress === 'object' ? d.progress : {};
+      S.lib.recent = Array.isArray(d.recent) ? d.recent : [];
+    }
+  } catch (e) { /* 损坏则重置 */ }
+  try {
+    const p = JSON.parse(localStorage.getItem(LS_PREF) || '{}');
+    if (typeof p.resume === 'boolean') S.resume = p.resume;
+    if (typeof p.speed === 'number') S.speed = p.speed;
+    if (typeof p.mode === 'number') S.mode = p.mode;
+  } catch (e) {}
+}
+function savePref() {
+  try { localStorage.setItem(LS_PREF, JSON.stringify({ resume: S.resume, speed: S.speed, mode: S.mode })); } catch (e) {}
+}
+
+/* ---------------- 文件导入 ---------------- */
+function addFiles(list) {
+  const mapped = [...list].filter(f => f && (f.type.startsWith('video') || VIDEO_EXT.test(f.name)));
+  if (!mapped.length) { toast('没有找到可播放的视频文件'); return 0; }
+  let added = 0;
+  for (const f of mapped) {
+    const path = (f.webkitRelativePath || '').replace(/^\/+/, '') || f.name;
+    const key = path + '|' + f.size;
+    if (S.files.some(x => x.key === key)) continue;
+    S.files.push({
+      key, name: baseName(path), path, dir: dirName(path), size: f.size,
+      file: f, url: URL.createObjectURL(f), cover: undefined, dur: 0
+    });
+    added++;
+  }
+  S.files.sort((a, b) => a.path.localeCompare(b.path, 'zh-Hans-CN', { numeric: true }));
+  const moved = remountMarks();
+  saveLastList();
+  renderLib();
+  if (added) toast(`添加 ${added} 个视频，共 ${S.files.length} 个${moved ? '，接上 ' + moved + ' 个书签' : ''}`);
+  else toast(moved ? `接上 ${moved} 个书签` : '这些视频已经在库里了');
+  return added;
+}
+
+/* 视频改名/换导入方式后，把同名文件的书签接回去 */
+function remountMarks() {
+  let n = 0;
+  for (const m of S.lib.marks) {
+    if (S.files.some(f => f.key === m.k)) continue;
+    const name = baseName(String(m.k).split('|')[0]);
+    const hit = S.files.find(f => f.name === name);
+    if (hit) { m.k = hit.key; n++; }
+  }
+  if (n) saveLib();
+  return n;
+}
+
+/* ---------------- 封面抽帧（串行，避免卡顿） ---------------- */
+const coverQ = [];
+let coverBusy = false;
+function queueCover(item) {
+  if (item.cover !== undefined || coverQ.includes(item)) return;
+  coverQ.push(item);
+  pumpCover();
+}
+async function pumpCover() {
+  if (coverBusy) return;
+  const item = coverQ.shift();
+  if (!item) return;
+  coverBusy = true;
+  await makeCover(item);
+  coverBusy = false;
+  if (coverQ.length) setTimeout(pumpCover, 40);
+}
+function makeCover(item) {
+  return new Promise(resolve => {
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'metadata'; v.src = item.url;
+    let done = false;
+    const finish = ok => {
+      if (done) return;
+      done = true;
+      try { v.removeAttribute('src'); v.load(); } catch (e) {}
+      resolve();
+    };
+    const grab = () => {
+      try {
+        item.dur = isFinite(v.duration) ? v.duration : 0;
+        const c = document.createElement('canvas');
+        c.width = 400; c.height = 225;
+        const g = c.getContext('2d');
+        g.fillStyle = '#0a1016'; g.fillRect(0, 0, 400, 225);
+        g.drawImage(v, 0, 0, 400, 225);
+        item.cover = c.toDataURL('image/jpeg', 0.68);
+      } catch (e) { item.cover = ''; }
+      finish();
+    };
+    v.onloadeddata = () => {
+      try { v.currentTime = Math.min(Math.max(1, (v.duration || 4) * 0.08), Math.max(0.1, (v.duration || 4) - 1)); }
+      catch (e) { grab(); }
+    };
+    v.onseeked = grab;
+    v.onerror = () => { item.cover = ''; finish(); };
+    setTimeout(() => { if (!done) { try { grab(); } catch (e) { item.cover = ''; finish(); } } }, 4000);
+  });
+}
+
+/* 上次导入的视频清单，用于空态提示 */
+function saveLastList() {
+  try {
+    localStorage.setItem('jiuping.last', JSON.stringify(
+      S.files.map(f => ({ p: f.path, n: f.name, s: f.size }))
+    ));
+  } catch (e) {}
+}
+function lastHint() {
+  try {
+    const a = JSON.parse(localStorage.getItem('jiuping.last') || '[]');
+    if (!a.length) return { n: 0, t: '' };
+    const marks = S.lib.marks.length;
+    return {
+      n: a.length,
+      t: `上次你导入过 <b style="display:inline;color:var(--mint)">${a.length}</b> 个视频${marks ? '、有 <b style="display:inline;color:var(--mint)">' + marks + '</b> 个书签' : ''}。<br>点「存进九瓶」再选一次同样的视频，书签和进度会自动接上。`
+    };
+  } catch (e) { return { n: 0, t: '' }; }
+}
+
+/* =======================================================
+   存进九瓶：把视频复制进浏览器自己的存储（OPFS）
+   存一次，以后每次打开都在列表里，不用再选。
+   ======================================================= */
+const MIME_MAP = {
+  mp4: 'video/mp4', m4v: 'video/x-m4v', mov: 'video/quicktime', webm: 'video/webm',
+  mkv: 'video/x-matroska', avi: 'video/x-msvideo', mpg: 'video/mpeg', mpeg: 'video/mpeg',
+  '3gp': 'video/3gpp', '3g2': 'video/3gpp2'
+};
+function mimeOf(name) {
+  const e = (String(name).match(/\.([a-z0-9]+)$/i) || [])[1] || '';
+  return MIME_MAP[e.toLowerCase()] || 'video/mp4';
+}
+
+function loadDisk() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LS_DISK) || '[]');
+    S.disk = Array.isArray(d) ? d : [];
+  } catch (e) { S.disk = []; }
+  try { COVERS = JSON.parse(localStorage.getItem(LS_COVERS) || '{}') || {}; } catch (e) { COVERS = {}; }
+}
+function saveDisk() { try { localStorage.setItem(LS_DISK, JSON.stringify(S.disk)); } catch (e) {} }
+function saveCovers() {
+  for (let i = 0; i < 80; i++) {
+    try { localStorage.setItem(LS_COVERS, JSON.stringify(COVERS)); return; }
+    catch (e) {
+      const ks = Object.keys(COVERS);
+      if (!ks.length) return;
+      delete COVERS[ks[0]];
+    }
+  }
+}
+
+function diskToFile(d) {
+  return {
+    key: 'opfs:' + d.id,
+    name: d.name,
+    path: '九瓶库/' + d.name,
+    dir: '九瓶库',
+    size: d.size,
+    mime: d.mime || mimeOf(d.name),
+    url: './opfs/' + d.id + '?t=' + encodeURIComponent(d.mime || mimeOf(d.name)),
+    cover: COVERS[d.id] || '',
+    dur: d.dur || 0,
+    opfs: true,
+    id: d.id
+  };
+}
+
+/* 把已存的视频并进当前列表（服务器模式下不参与） */
+function syncDiskFiles() {
+  if (S.srv) return;
+  const kept = S.files.filter(f => !f.opfs);
+  S.files = S.disk.map(diskToFile).concat(kept);
+  S.files.sort((a, b) => {
+    if (!!a.opfs !== !!b.opfs) return a.opfs ? -1 : 1;
+    return String(a.path).localeCompare(String(b.path), 'zh-Hans-CN', { numeric: true });
+  });
+}
+
+/* ---- OPFS 读写（交给 worker 做，只有 worker 里能高速写入） ---- */
+let opfsWorker = null;
+const opfsWait = new Map();
+
+function getOpfsWorker() {
+  if (opfsWorker) return opfsWorker;
+  opfsWorker = new Worker('./opfs-worker.js');
+  opfsWorker.onmessage = e => {
+    const m = e.data || {};
+    const w = opfsWait.get(m.id);
+    if (!w) return;
+    if (m.type === 'progress') { if (w.onProgress) w.onProgress(m.done || 0, m.size || 0); }
+    else if (m.type === 'done') { opfsWait.delete(m.id); w.resolve(); }
+    else if (m.type === 'error') { opfsWait.delete(m.id); w.reject(new Error(m.message || '写入失败')); }
+  };
+  opfsWorker.onerror = () => {
+    for (const w of opfsWait.values()) w.reject(new Error('worker 出错'));
+    opfsWait.clear();
+  };
+  return opfsWorker;
+}
+function opfsWrite(id, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    opfsWait.set(id, { resolve, reject, onProgress });
+    getOpfsWorker().postMessage({ type: 'write', id, file });
+  });
+}
+function opfsRemove(id) {
+  return new Promise((resolve, reject) => {
+    opfsWait.set(id, { resolve, reject });
+    getOpfsWorker().postMessage({ type: 'remove', id });
+  });
+}
+
+async function opfsBlobUrl(it) {
+  const root = await navigator.storage.getDirectory();
+  const dir = await root.getDirectoryHandle('jiuping');
+  const fh = await dir.getFileHandle(it.id);
+  const file = await fh.getFile();
+  return URL.createObjectURL(file.slice(0, file.size, it.mime || 'video/mp4'));
+}
+
+/* ---- 读一个文件：时长 + 封面 ---- */
+function probeFile(file) {
+  return new Promise(resolve => {
+    const vv = document.createElement('video');
+    vv.muted = true; vv.playsInline = true; vv.preload = 'metadata';
+    const u = URL.createObjectURL(file);
+    vv.src = u;
+    let done = false;
+    const finish = out => {
+      if (done) return;
+      done = true;
+      try { vv.removeAttribute('src'); vv.load(); } catch (e) {}
+      try { URL.revokeObjectURL(u); } catch (e) {}
+      resolve(out);
+    };
+    vv.onloadeddata = () => {
+      try {
+        vv.currentTime = Math.min(Math.max(1, (vv.duration || 4) * 0.08), Math.max(0.1, (vv.duration || 4) - 1));
+      } catch (e) { finish({ dur: vv.duration || 0, cover: '' }); }
+    };
+    vv.onseeked = () => {
+      let cover = '';
+      try {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 144;
+        c.getContext('2d').drawImage(vv, 0, 0, 256, 144);
+        cover = c.toDataURL('image/jpeg', 0.5);
+      } catch (e) {}
+      finish({ dur: isFinite(vv.duration) ? vv.duration : 0, cover });
+    };
+    vv.onerror = () => finish({ dur: 0, cover: '' });
+    setTimeout(() => finish({ dur: isFinite(vv.duration) ? vv.duration : 0, cover: '' }), 5000);
+  });
+}
+
+/* ---- 入库存档 ---- */
+let storing = false;
+
+function spShow(title, name, frac) {
+  $('sprog').classList.add('on');
+  $('spTitle').textContent = title || '正在存进九瓶…';
+  $('spName').textContent = name || '';
+  $('spFill').style.width = Math.round(Math.max(0, Math.min(1, frac || 0)) * 100) + '%';
+  $('spNum').textContent = Math.round(Math.max(0, Math.min(1, frac || 0)) * 100) + '%';
+}
+function spHide() { $('sprog').classList.remove('on'); }
+
+async function storeFiles(list) {
+  if (storing) { toast('正在存入，稍等一下'); return; }
+  const vids = [...list].filter(f => f && (f.type.startsWith('video') || VIDEO_EXT.test(f.name)));
+  if (!vids.length) { toast('没有找到可播放的视频文件'); return; }
+  if (!S.opfsReady) { toast('这个浏览器不支持存进九瓶'); return; }
+
+  storing = true;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+
+  let ok = 0, skip = 0, fail = 0;
+  spShow('正在存进九瓶…', '', 0);
+
+  for (let k = 0; k < vids.length; k++) {
+    const file = vids[k];
+    if (S.disk.some(d => d.name === file.name && d.size === file.size)) { skip++; continue; }
+    const id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    spShow(`正在存进九瓶… ${k + 1} / ${vids.length}`, file.name, 0);
+    try {
+      await opfsWrite(id, file, (done, size) => {
+        spShow(`正在存进九瓶… ${k + 1} / ${vids.length}`, file.name, size ? done / size : 0);
+      });
+      const meta = {
+        id, name: file.name, size: file.size,
+        mime: file.type || mimeOf(file.name),
+        added: Date.now(), dur: 0
+      };
+      S.disk.push(meta);
+      saveDisk();
+      ok++;
+      const pr = await probeFile(file);
+      if (pr.cover) { COVERS[id] = pr.cover; saveCovers(); }
+      if (pr.dur) { meta.dur = pr.dur; saveDisk(); }
+    } catch (err) {
+      fail++;
+      console.warn('存进九瓶失败：', file.name, err);
+    }
+  }
+
+  spHide();
+  storing = false;
+  syncDiskFiles();
+  const moved = remountMarks();
+  renderLib();
+  renderMarks();
+  toast(`已存进九瓶 ${ok} 个` + (skip ? `，跳过 ${skip} 个已有的` : '') + (fail ? `，失败 ${fail} 个` : '') + (moved ? `，接上 ${moved} 个书签` : ''));
+}
+
+async function removeStored(id) {
+  const d = S.disk.find(x => x.id === id);
+  if (!d) return;
+  if (!confirm(`从九瓶里移除「${d.name}」？\n占用的空间会释放，书签会保留。`)) return;
+  try { await opfsRemove(id); } catch (e) {}
+  S.disk = S.disk.filter(x => x.id !== id);
+  delete COVERS[id];
+  saveDisk(); saveCovers();
+  // 书签保留，改回「文件名+大小」的挂法，以后重新存进来能接上
+  let changed = 0;
+  for (const m of S.lib.marks) if (m.k === 'opfs:' + id) { m.k = d.name + '|' + d.size; changed++; }
+  if (changed) saveLib();
+  syncDiskFiles();
+  renderLib();
+  renderMarks();
+  toast('已移除');
+}
+
+async function initOpfs() {
+  try {
+    if (navigator.storage && navigator.storage.getDirectory) {
+      const root = await navigator.storage.getDirectory();
+      const d = await root.getDirectoryHandle('jiuping', { create: true });
+      S.opfsReady = !!d;
+      // 对一下账：存储里没有的文件，从列表里去掉
+      if (S.opfsReady && S.disk.length && d.entries) {
+        try {
+          const names = new Set();
+          for await (const [name] of d.entries()) names.add(name);
+          const before = S.disk.length;
+          S.disk = S.disk.filter(x => names.has(x.id));
+          if (S.disk.length !== before) { saveDisk(); syncDiskFiles(); }
+        } catch (e) {}
+      }
+    }
+  } catch (e) { S.opfsReady = false; }
+  const b = $('btnStore');
+  if (b) b.style.display = S.opfsReady ? '' : 'none';
+}
+
+/* ---------------- 视频库渲染 ---------------- */
+function renderLib() {
+  $('cntLib').textContent = S.files.length || '';
+  const wrap = $('libInner');
+  const q = S.q.trim().toLowerCase();
+
+  if (!S.files.length) {
+    if (S.srv) {
+      wrap.innerHTML = `<div id="empty"><b>素材文件夹里没有视频</b>
+        正在读取：<kbd>${esc(S.rootName || '素材目录')}</kbd><br><br>
+        把视频放进去之后，点右上角 <kbd>刷新</kbd>。</div>`;
+      return;
+    }
+    const h = lastHint();
+    if (S.opfsReady) {
+      wrap.innerHTML = `<div id="empty"><b>还没有视频</b>
+        点右上角 <kbd>存进九瓶</kbd>，选一次视频。<br>
+        以后每次打开，它们直接就在列表里，<b style="display:inline;color:var(--mint)">不用再选</b>。<br><br>
+        <span style="opacity:.7">视频不会上传，只存在这台设备里。<br>只想看一次，可以点 <kbd>临时打开</kbd>。</span>
+        ${h.n ? `<div style="margin-top:18px;padding:14px;background:var(--card);border:1px solid #223042;border-radius:12px;line-height:1.9">${h.t}</div>` : ''}
+      </div>`;
+      return;
+    }
+    wrap.innerHTML = `<div id="empty"><b>还没有视频</b>
+      点右上角 <kbd>临时打开</kbd>，选多个视频文件。<br><br>
+      视频不会上传，也不占额外空间，直接从本机读取。<br>
+      <span style="opacity:.7">离开页面后需要重新选择一次，书签和进度会自动接上。</span>
+    </div>`;
+    return;
+  }
+
+  const list = S.files.filter(f => !q || f.path.toLowerCase().includes(q));
+  if (!list.length) {
+    wrap.innerHTML = `<div id="empty"><b>没有匹配的视频</b>换个关键词试试。</div>`;
+    return;
+  }
+
+  const byKey = new Map(S.files.map(f => [f.key, f]));
+  const groups = new Map();
+  for (const f of list) {
+    const d = f.dir || '';
+    if (!groups.has(d)) groups.set(d, []);
+    groups.get(d).push(f);
+  }
+  const dirs = [...groups.keys()].sort((a, b) => a.localeCompare(b, 'zh-Hans-CN'));
+
+  const LIMIT = 24;
+  let html = '';
+  for (const d of dirs) {
+    const items = groups.get(d);
+    const label = d ? baseName(d) : (S.srv ? (S.rootName || '根目录') : '单独导入');
+    const all = S.expanded.has(d) || q;
+    const shown = all ? items : items.slice(0, LIMIT);
+    html += `<div class="folder"><h2>${esc(label)} <span>${items.length}</span></h2><div class="grid">`;
+    for (const f of shown) html += cardHTML(f);
+    html += '</div>';
+    if (!all && items.length > LIMIT) {
+      html += `<button class="more" data-d="${esc(d)}">显示这一组的全部 ${items.length} 个</button>`;
+    }
+    html += '</div>';
+  }
+  wrap.innerHTML = html;
+
+  wrap.querySelectorAll('.more').forEach(b => {
+    b.addEventListener('click', () => {
+      S.expanded.add(b.dataset.d);
+      renderLib();
+    });
+  });
+
+  // 绑定点击 + 懒加载封面（本地文件模式才需要抽帧）
+  let io = null;
+  if (!S.srv) {
+    io = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const el = e.target;
+        io.unobserve(el);
+        const item = byKey.get(el.dataset.key);
+        if (item) queueCover(item);
+      }
+    }, { rootMargin: '300px' });
+  }
+
+  wrap.querySelectorAll('[data-key]').forEach(el => {
+    const item = byKey.get(el.dataset.key);
+    el.addEventListener('click', ev => {
+      const dx = ev.target && ev.target.closest ? ev.target.closest('[data-delopfs]') : null;
+      if (dx) { ev.stopPropagation(); removeStored(dx.dataset.delopfs); return; }
+      const i = S.files.indexOf(item);
+      if (i >= 0) openMovie(i);
+    });
+    if (io && item && item.cover === undefined && !item.opfs) io.observe(el);
+  });
+}
+const sizeStr = b => {
+  if (!b) return '';
+  if (b >= 1073741824) return (b / 1073741824).toFixed(1) + ' GB';
+  return Math.round(b / 1048576) + ' MB';
+};
+
+function cardHTML(f) {
+  const marks = S.lib.marks.filter(m => m.k === f.key).length;
+  const pos = S.lib.progress[f.key] || 0;
+  const src = S.srv ? './poster?p=' + encodeURIComponent(f.path) : f.cover;
+  const cover = src
+    ? `<img src="${src}" alt="" ${S.srv ? 'loading="lazy" onerror="this.remove()"' : ''}>`
+    : `<div class="ph">▶</div>`;
+  const sub = S.srv
+    ? (pos > 0 ? '续播 ' + fmt(pos) : (sizeStr(f.size) || '未播放'))
+    : (pos > 0 ? '续播 ' + fmt(pos) : (f.opfs ? (sizeStr(f.size) || '已存进九瓶') : '从头播放'));
+  return `<button class="card" data-key="${esc(f.key)}">
+    <div class="thumb">${cover}
+      ${marks ? `<span class="mk">${marks} 书签</span>` : ''}
+      ${f.opfs ? `<span class="xdel" data-delopfs="${esc(f.id)}">✕</span>` : ''}
+      ${!S.srv && f.dur ? `<span class="dur">${fmt(f.dur)}</span>` : (S.srv ? `<span class="dur">${sizeStr(f.size)}</span>` : '')}
+    </div>
+    <div class="meta">
+      <div class="name">${esc(f.name)}</div>
+      <div class="sub">${sub}</div>
+    </div>
+  </button>`;
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ---------------- 书签数据 ---------------- */
+function marksOf(key) {
+  return S.lib.marks.filter(m => m.k === key).sort((a, b) => a.t - b.t);
+}
+function chapterAt(t, pinnedId) {
+  const ms = marksOf(current().key);
+  if (!ms.length) return null;
+  let i = -1;
+  if (pinnedId) i = ms.findIndex(m => m.id === pinnedId);
+  else for (let j = 0; j < ms.length; j++) if (ms[j].t <= t) i = j;
+  if (i < 0) return null;
+  return { mark: ms[i], end: i + 1 < ms.length ? ms[i + 1].t : null, i };
+}
+function upsertMark(obj) {
+  const idx = S.lib.marks.findIndex(m => m.id === obj.id);
+  if (idx >= 0) S.lib.marks[idx] = obj;
+  else S.lib.marks.push(obj);
+  saveLib();
+}
+
+/* ---------------- 书签页 ---------------- */
+function renderMarks() {
+  const total = S.lib.marks.length;
+  $('cntMk').textContent = total || '';
+  const wrap = $('mkInner');
+  if (!total) {
+    wrap.innerHTML = `<div id="empty"><b>还没有书签</b>播放视频时点右上角 <kbd>＋ 书签</kbd>，<br>书签会出现在播放器底部的书签条上。</div>`;
+    return;
+  }
+  const q = S.mq.trim().toLowerCase();
+  const groups = new Map();
+  for (const m of S.lib.marks) {
+    if (!groups.has(m.k)) groups.set(m.k, []);
+    groups.get(m.k).push(m);
+  }
+  const keys = [...groups.keys()].sort((a, b) => a.localeCompare(b, 'zh-Hans-CN'));
+
+  let html = '';
+  for (const k of keys) {
+    const all = groups.get(k).sort((a, b) => a.t - b.t);
+    const hit = q
+      ? all.filter(m => (m.title || '').toLowerCase().includes(q) || fmt(m.t).includes(q) || k.toLowerCase().includes(q))
+      : all;
+    if (!hit.length) continue;
+    const name = baseName(k.split('|')[0]);
+    const dir = dirName(k.split('|')[0]);
+    const exists = S.files.some(f => f.key === k);
+    const open = S.open.has(k) || !!q;
+    html += `<div class="album ${open ? 'open' : ''}" data-k="${esc(k)}">
+      <button class="head">
+        <span class="chev">▸</span>
+        <span class="t"><b>${esc(name)}</b><small>${esc(dir || '—')}${exists ? '' : ' · 视频未载入'}</small></span>
+        <span class="n">${hit.length === all.length ? all.length + ' 个' : hit.length + '/' + all.length}</span>
+      </button>
+      <div class="rows">
+        ${exists ? '' : `<button class="relink" data-relink="${esc(k)}">这套书签还没接上视频 · 点这里指定</button>`}`;
+    for (const m of hit) {
+      html += `<div class="row">
+        <button class="go" data-play="${esc(m.id)}"><span class="tm">${fmt(m.t)}</span><span class="ti">${esc(m.title || '未命名')}</span></button>
+        <button class="edit" data-edit="${esc(m.id)}">改</button>
+        <button class="del" data-del="${esc(m.id)}">删</button>
+      </div>`;
+    }
+    html += `</div></div>`;
+  }
+  if (!html) html = `<div id="empty"><b>没有匹配的书签</b></div>`;
+  wrap.innerHTML = html;
+
+  wrap.querySelectorAll('.album .head').forEach(h => {
+    h.addEventListener('click', () => {
+      const k = h.parentElement.dataset.k;
+      if (S.open.has(k)) S.open.delete(k); else S.open.add(k);
+      h.parentElement.classList.toggle('open');
+    });
+  });
+  wrap.querySelectorAll('[data-play]').forEach(b => {
+    b.addEventListener('click', () => {
+      const m = S.lib.marks.find(x => x.id === b.dataset.play);
+      if (!m) return;
+      const i = S.files.findIndex(f => f.key === m.k);
+      if (i < 0) { toast('请先导入这个视频，再点书签跳转'); return; }
+      openMovie(i, m.t);
+    });
+  });
+  wrap.querySelectorAll('[data-edit]').forEach(b => {
+    b.addEventListener('click', () => {
+      const m = S.lib.marks.find(x => x.id === b.dataset.edit);
+      if (!m) return;
+      const i = S.files.findIndex(f => f.key === m.k);
+      if (i < 0) { toast('请先导入这个视频再修改'); return; }
+      openMovie(i, m.t);
+      setTimeout(() => openEditor(m), 260);
+    });
+  });
+  wrap.querySelectorAll('[data-relink]').forEach(b => {
+    b.addEventListener('click', () => {
+      const oldKey = b.dataset.relink;
+      chooseVideo('这套书签对应哪个视频？', f => {
+        let n = 0;
+        for (const m of S.lib.marks) if (m.k === oldKey) { m.k = f.key; n++; }
+        S.open.add(f.key);
+        saveLib();
+        renderMarks();
+        renderLib();
+        toast(`已接上 ${n} 个书签`);
+      });
+    });
+  });
+  wrap.querySelectorAll('[data-del]').forEach(b => {
+    b.addEventListener('click', () => {
+      S.lib.marks = S.lib.marks.filter(x => x.id !== b.dataset.del);
+      saveLib(); renderMarks(); renderLib();
+      toast('已删除');
+    });
+  });
+}
+
+/* ---------------- 视图切换 ---------------- */
+function setView(v) {
+  $('lib').classList.toggle('on', v === 'lib');
+  $('marks').classList.toggle('on', v === 'marks');
+  $('tabLib').classList.toggle('on', v === 'lib');
+  $('tabMk').classList.toggle('on', v === 'marks');
+  if (v === 'marks') renderMarks();
+  if (v === 'lib') renderLib();
+}
+
+/* ---------------- 播放器 ---------------- */
+const v = $('v');
+let hideTimer = 0;
+
+function current() { return S.files[S.i] || { key: '', name: '' }; }
+
+function setVideoSource(it) {
+  if (!it.opfs) { v.src = it.url; return; }
+  if (it._blob) { v.src = it._blob; return; }
+  const ctl = ('serviceWorker' in navigator) && navigator.serviceWorker.controller;
+  if (ctl) { v.src = it.url; return; }
+  // 没有 SW 控制（比如用 file:// 打开）时，退回 blob 地址
+  try { v.removeAttribute('src'); v.load(); } catch (e) {}
+  opfsBlobUrl(it).then(u => {
+    if (S.files[S.i] !== it) return;
+    it._blob = u;
+    v.src = u;
+    v.play().catch(() => {});
+  }).catch(() => toast('读取已存的视频失败'));
+}
+
+function openMovie(i, startAt) {
+  if (i < 0 || i >= S.files.length) return;
+  if (S.i >= 0) saveProgress();
+  S.i = i;
+  S.pinned = null;
+  S.activeId = null;
+  if (S.mode === 4) S.mode = 1;
+  const it = S.files[i];
+  it._triedBlob = false;
+  try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
+  setVideoSource(it);
+  v.playbackRate = S.speed;
+  $('pTitle').textContent = it.name;
+  $('play').classList.add('on');
+  $('dir').classList.remove('on');
+  document.body.style.overflow = 'hidden';
+  renderRibbon();
+  updateModeLabel();
+  const p = (startAt != null) ? startAt : (S.resume ? (S.lib.progress[it.key] || 0) : 0);
+  const go = () => {
+    if (p > 0 && (!isFinite(v.duration) || p < v.duration - 0.5)) {
+      try { v.currentTime = p; } catch (e) {}
+    }
+    v.play().catch(() => {});
+    v.removeEventListener('loadedmetadata', go);
+  };
+  if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go);
+  // 记录最近播放
+  S.lib.recent = [it.key, ...S.lib.recent.filter(k => k !== it.key)].slice(0, 30);
+  saveLib();
+  reveal();
+}
+
+function closePlayer() {
+  saveProgress();
+  v.pause();
+  v.removeAttribute('src');
+  try { v.load(); } catch (e) {}
+  $('play').classList.remove('on');
+  $('dir').classList.remove('on');
+  S.i = -1;
+  renderLib();
+}
+
+function saveProgress() {
+  if (S.i < 0) return;
+  const it = S.files[S.i];
+  if (!it) return;
+  const t = v.currentTime;
+  if (!isFinite(t) || t <= 0) return;
+  if (v.ended) { S.lib.progress[it.key] = 0; }
+  else S.lib.progress[it.key] = t;
+  saveLib();
+}
+
+function reveal() {
+  $('hud').classList.add('on');
+  $('ribbon').classList.add('on-up');
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(() => {
+    if ($('dir').classList.contains('on')) return;
+    $('hud').classList.remove('on');
+    $('ribbon').classList.remove('on-up');
+  }, 3500);
+}
+function conceal() {
+  $('hud').classList.remove('on');
+  $('ribbon').classList.remove('on-up');
+  clearTimeout(hideTimer);
+}
+
+/* 播放/暂停 */
+function togglePlay() {
+  if (v.paused) {
+    if (v.ended || (isFinite(v.duration) && v.currentTime >= v.duration - 0.3)) {
+      const c = S.pinned ? chapterAt(0, S.pinned) : null;
+      v.currentTime = c ? c.mark.t : 0;
+    }
+    v.play().catch(() => {});
+  } else {
+    v.pause();
+  }
+  reveal();
+}
+
+/* 进度与书签条刷新 */
+let lastSave = 0;
+function tick() {
+  if (S.i < 0 || !S.files.length) return;
+  const t = v.currentTime;
+
+  // 重复书签：越界即回卷
+  if (S.pinned) {
+    const c = chapterAt(t, S.pinned);
+    if (c && c.end != null && t >= c.end - 0.06) { v.currentTime = c.mark.t + 0.01; return; }
+    if (c && c.end == null && v.ended) { v.currentTime = c.mark.t + 0.01; v.play().catch(() => {}); return; }
+  }
+
+  if (!S.scrubbing) {
+    $('tNow').textContent = fmt(t);
+    if (isFinite(v.duration) && v.duration > 0) {
+      $('seek').max = 1000;
+      $('seek').value = String(Math.round((t / v.duration) * 1000));
+      $('tAll').textContent = fmt(v.duration);
+    }
+    highlightChapter(t);
+    if (Date.now() - lastSave > 2000) { lastSave = Date.now(); saveProgress(); }
+  }
+}
+
+function highlightChapter(t) {
+  const c = chapterAt(t, S.pinned);
+  const id = c ? c.mark.id : null;
+  if (id === S.activeId) return;
+  S.activeId = id;
+  $('curChapter').innerHTML = c
+    ? `${S.pinned ? '↻' : '🔖'} <span>${esc(c.mark.title || '未命名')}</span>
+       <span class="rg">${fmt(c.mark.t)} – ${c.end != null ? fmt(c.end) : '片尾'}</span>
+       ${S.pinned ? '<button class="pill" id="unpin" style="margin-left:auto">退出重复</button>' : ''}`
+    : '';
+  if (S.pinned) {
+    const u = $('unpin');
+    if (u) u.onclick = () => { S.pinned = null; S.mode = 1; updateModeLabel(); reveal(); };
+  }
+  paintRibbon();
+  centerRibbon(id);
+}
+
+/* 书签条 */
+function renderRibbon() {
+  const ms = marksOf(current().key);
+  const el = $('ribbon');
+  $('curChapter').innerHTML = '';
+  if (!ms.length || S.i < 0) { el.classList.add('hide'); el.innerHTML = ''; return; }
+  el.classList.remove('hide');
+  el.innerHTML = ms.map(m =>
+    `<button class="tab" data-id="${esc(m.id)}"><span class="tm">${fmt(m.t)}</span>${esc(m.title || '书签')}</button>`
+  ).join('');
+  el.querySelectorAll('.tab').forEach(b => {
+    b.addEventListener('click', () => {
+      const m = S.lib.marks.find(x => x.id === b.dataset.id);
+      if (m) jumpTo(m);
+    });
+    b.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      const m = S.lib.marks.find(x => x.id === b.dataset.id);
+      if (m) openEditor(m);
+    });
+  });
+  S.activeId = null;
+  highlightChapter(v.currentTime || 0);
+}
+function paintRibbon() {
+  $('ribbon').querySelectorAll('.tab').forEach(b => {
+    b.classList.toggle('sel', b.dataset.id === S.activeId);
+  });
+}
+function centerRibbon(id) {
+  const el = $('ribbon');
+  if (!id) {
+    if (el.firstElementChild) el.scrollTo({ left: 0, behavior: 'smooth' });
+    return;
+  }
+  const b = el.querySelector(`[data-id="${id}"]`);
+  if (!b) return;
+  const left = b.offsetLeft - el.clientWidth / 2 + b.offsetWidth / 2;
+  el.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+}
+
+function jumpTo(m) {
+  try { v.currentTime = m.t; } catch (e) {}
+  if (v.paused) v.play().catch(() => {});
+  S.activeId = null;
+  highlightChapter(m.t);
+  if ($('dir').classList.contains('on')) { $('dir').classList.remove('on'); renderDir(); }
+  reveal();
+}
+
+/* 目录面板 */
+function renderDir() {
+  const ms = marksOf(current().key);
+  $('dCount').textContent = ms.length;
+  const q = $('dsearch').value.trim().toLowerCase();
+  const hit = q ? ms.filter(m => (m.title || '').toLowerCase().includes(q) || fmt(m.t).includes(q)) : ms;
+  const box = $('dlist');
+  if (!hit.length) {
+    box.innerHTML = `<div style="color:#8fa3b8;text-align:center;padding:40px 10px;font-size:14px">${ms.length ? '未找到匹配书签' : '点右上角 ＋ 添加第一个书签'}</div>`;
+    return;
+  }
+  box.innerHTML = hit.map(m => `<div class="drow ${m.id === S.activeId ? 'sel' : ''}">
+    <button class="go" data-id="${esc(m.id)}">
+      <span class="ic">${m.id === S.activeId ? '♪' : '🔖'}</span>
+      <span class="tx"><b>${esc(m.title || '未命名')}</b><small>${fmt(m.t)}${m.id === S.activeId ? ' · 当前' : ''}</small></span>
+    </button>
+    <button class="pen" data-edit="${esc(m.id)}">改</button>
+  </div>`).join('');
+  box.querySelectorAll('.go').forEach(b => b.addEventListener('click', () => {
+    const m = S.lib.marks.find(x => x.id === b.dataset.id);
+    if (m) jumpTo(m);
+  }));
+  box.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
+    const m = S.lib.marks.find(x => x.id === b.dataset.edit);
+    if (m) openEditor(m);
+  }));
+}
+
+/* ---------------- 选视频（给没接上的书签指定归属） ---------------- */
+function chooseVideo(title, cb) {
+  if (!S.files.length) { toast('请先导入视频'); return; }
+  const mask = document.createElement('div');
+  mask.style.cssText = 'position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:18px';
+  const box = document.createElement('div');
+  box.style.cssText = 'width:min(560px,100%);max-height:78vh;background:#141c26;border:1px solid #263444;border-radius:16px;display:flex;flex-direction:column;overflow:hidden';
+  box.innerHTML = `
+    <div style="padding:15px 16px;border-bottom:1px solid #243040;font-size:15px;font-weight:600">${esc(title)}</div>
+    <div style="padding:10px 12px">
+      <input id="cvq" placeholder="搜索视频名或文件夹" autocomplete="off"
+        style="width:100%;background:#1a2431;border:1px solid #243040;border-radius:10px;padding:11px;color:#eef3fa;font-size:15px;outline:none">
+    </div>
+    <div id="cvl" style="flex:1;overflow-y:auto;padding:0 8px 10px;-webkit-overflow-scrolling:touch"></div>
+    <button id="cvc" style="padding:15px;border-top:1px solid #243040;color:#8fa3b8;font-size:15px">取消</button>`;
+  mask.appendChild(box);
+  document.body.appendChild(mask);
+
+  const list = box.querySelector('#cvl');
+  const close = () => mask.remove();
+
+  const draw = kw => {
+    const q = (kw || '').trim().toLowerCase();
+    const all = S.files.filter(f => !q || f.path.toLowerCase().includes(q));
+    const hit = all.slice(0, 80);
+    let h = hit.map(f => `<button class="cvrow" data-k="${esc(f.key)}"
+        style="display:block;width:100%;text-align:left;padding:12px 10px;border-radius:10px;color:#eef3fa;font-size:14px">
+        <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(f.name)}</div>
+        <div style="font-size:12px;color:#8fa3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(f.dir || '—')}</div>
+      </button>`).join('');
+    if (all.length > hit.length) {
+      h += `<div style="color:#7d8b9c;font-size:12px;text-align:center;padding:12px">还有 ${all.length - hit.length} 个，用上面的搜索框缩小范围</div>`;
+    }
+    if (!all.length) h = '<div style="color:#8fa3b8;text-align:center;padding:30px;font-size:14px">没有匹配的视频</div>';
+    list.innerHTML = h;
+    list.querySelectorAll('.cvrow').forEach(b => b.addEventListener('click', () => {
+      const f = S.files.find(x => x.key === b.dataset.k);
+      close();
+      if (f) cb(f);
+    }));
+  };
+
+  box.querySelector('#cvc').onclick = close;
+  mask.addEventListener('click', e => { if (e.target === mask) close(); });
+  box.querySelector('#cvq').addEventListener('input', e => draw(e.target.value));
+  draw('');
+}
+
+/* ---------------- 书签编辑 ---------------- */
+function openEditor(mark, useNow) {
+  const t = current();
+  S.editingId = mark ? mark.id : null;
+  const point = useNow ? v.currentTime : (mark ? mark.t : v.currentTime);
+  $('sTitle').textContent = mark ? '编辑书签' : '添加书签';
+  $('sName').value = mark ? (mark.title || '') : '';
+  $('sName').placeholder = '片段 ' + fmt(point);
+  $('sTime').value = fmt(point);
+  $('sErr').textContent = '';
+  $('mask').classList.add('on');
+  if (!mark) v.pause();
+  setTimeout(() => $('sName').focus(), 120);
+  openEditor._base = { key: mark ? mark.k : t.key, id: mark ? mark.id : null };
+}
+function closeEditor() { $('mask').classList.remove('on'); }
+
+function validate() {
+  const raw = $('sTime').value;
+  const t = parseTime(raw);
+  if (t == null) return { err: '请输入秒数或时:分:秒，例如 00:03:20' };
+  if (isFinite(v.duration) && v.duration > 0 && t >= v.duration) return { err: '书签须早于片尾 ' + fmt(v.duration) };
+  const key = openEditor._base.key;
+  const dup = S.lib.marks.some(m => m.k === key && m.id !== openEditor._base.id && Math.abs(m.t - t) < 0.5);
+  if (dup) return { err: '此处已有书签，请换个时间' };
+  return { t };
+}
+
+function saveMark() {
+  const r = validate();
+  if (r.err) { $('sErr').textContent = r.err; return; }
+  const name = $('sName').value.trim();
+  const base = openEditor._base;
+  const obj = {
+    id: base.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 7)),
+    k: base.key,
+    t: r.t,
+    title: name || ('片段 ' + fmt(r.t))
+  };
+  upsertMark(obj);
+  closeEditor();
+  renderRibbon();
+  if ($('dir').classList.contains('on')) renderDir();
+  renderLib();
+}
+
+/* ---------------- 播放模式 ---------------- */
+const MODES = ['播完停止', '顺序播放', '单曲循环', '列表循环', '重复书签'];
+function updateModeLabel() {
+  $('btnMode').textContent = S.pinned ? '重复书签' : MODES[S.mode];
+  $('btnMode').style.color = S.pinned ? '#7fe3c8' : '';
+}
+function cycleMode() {
+  let next = (S.mode + 1) % 5;
+  if (next === 4) {
+    const c = chapterAt(v.currentTime);
+    if (!c) { toast('当前位置还没有书签，无法进入重复模式'); next = 0; }
+    else S.pinned = c.mark.id;
+  } else {
+    S.pinned = null;
+  }
+  S.mode = next;
+  savePref();
+  updateModeLabel();
+  reveal();
+  if (S.pinned) {
+    const c = chapterAt(v.currentTime, S.pinned);
+    toast('重复这一章：' + (c ? c.mark.title : ''));
+  } else {
+    toast(MODES[S.mode]);
+  }
+}
+
+/* ---------------- 事件绑定 ---------------- */
+function bind() {
+  // 顶栏
+  $('tabLib').onclick = () => setView('lib');
+  $('tabMk').onclick = () => setView('marks');
+  $('btnBack').onclick = () => setView('lib');
+  $('btnPick').onclick = () => $('pickV').click();
+  $('pickV').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+
+  // 存进九瓶
+  $('btnStore').onclick = () => $('smask').classList.add('on');
+  $('sClose').onclick = () => $('smask').classList.remove('on');
+  $('smask').onclick = e => { if (e.target === $('smask')) $('smask').classList.remove('on'); };
+  $('sPickV').onclick = () => { $('smask').classList.remove('on'); $('pickStoreV').click(); };
+  $('sPickD').onclick = () => { $('smask').classList.remove('on'); $('pickStoreD').click(); };
+  $('pickStoreV').onchange = e => { const fs = e.target.files; e.target.value = ''; storeFiles(fs); };
+  $('pickStoreD').onchange = e => { const fs = e.target.files; e.target.value = ''; storeFiles(fs); };
+  $('search').oninput = e => { S.q = e.target.value; renderLib(); };
+  $('msearch').oninput = e => { S.mq = e.target.value; renderMarks(); };
+
+  // 导入导出书签
+  $('btnExport').onclick = () => {
+    if (!S.lib.marks.length) { toast('还没有书签可导出'); return; }
+    const byKey = new Map(S.files.map(f => [f.key, f]));
+    const out = S.lib.marks.map(m => {
+      const f = byKey.get(m.k);
+      const parts = String(m.k).split('|');
+      return {
+        k: m.k,
+        t: Math.round(m.t * 1000) / 1000,
+        title: m.title || '',
+        name: f ? f.name : baseName(parts[0]),
+        size: f ? f.size : (Number(parts[1]) || 0),
+        dur: f && f.dur ? Math.round(f.dur) : 0
+      };
+    });
+    const data = JSON.stringify(out, null, 1);
+    const blob = new Blob([data], { type: 'application/json' });
+    const a = document.createElement('a');
+    const d = new Date();
+    const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    a.href = URL.createObjectURL(blob);
+    a.download = `九瓶书签-${stamp}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    toast(`已导出 ${S.lib.marks.length} 个书签`);
+  };
+  $('btnImport').onclick = () => $('pickJson').click();
+  $('pickJson').onchange = async e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const arr = JSON.parse(await f.text());
+      if (!Array.isArray(arr)) throw new Error('格式不对');
+      let n = 0;
+      for (const m of arr) {
+        const t = (typeof m.t === 'number' && isFinite(m.t)) ? m.t
+                : (typeof m.seconds === 'number' && isFinite(m.seconds)) ? m.seconds : null;
+        if (t == null) continue;
+        let key = m.k || null;
+        if (!key) {
+          const fn = m.file || m.name || '';
+          const hit = fn ? S.files.find(f => f.name === baseName(fn) || f.path === fn) : null;
+          key = hit ? hit.key : (fn ? baseName(fn) + '|0' : null);
+        }
+        if (!key) continue;
+        const dup = S.lib.marks.some(x => x.k === key && Math.abs(x.t - t) < 0.5);
+        if (dup) continue;
+        S.lib.marks.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+          k: key, t, title: m.title || ('片段 ' + fmt(t))
+        });
+        n++;
+      }
+      remountMarks();
+      saveLib(); renderMarks(); renderLib();
+      toast('导入 ' + n + ' 个书签');
+    } catch (err) { toast('无法识别这个文件'); }
+  };
+
+  // 播放器
+  $('btnClose').onclick = closePlayer;
+  $('btnPlay').onclick = togglePlay;
+  $('btnBack10').onclick = () => { v.currentTime = Math.max(0, v.currentTime - 10); reveal(); };
+  $('btnFwd10').onclick = () => { v.currentTime = Math.min(v.duration || 0, v.currentTime + 10); reveal(); };
+  $('btnPrev').onclick = () => { if (S.i > 0) openMovie(S.i - 1); };
+  $('btnNext').onclick = () => { if (S.i < S.files.length - 1) openMovie(S.i + 1); };
+  $('btnAdd').onclick = () => openEditor(null, true);
+  $('btnMode').onclick = cycleMode;
+  $('btnSpeed').onclick = () => {
+    const list = [0.5, 0.75, 1, 1.25, 1.5, 2];
+    const next = list[(list.indexOf(S.speed) + 1) % list.length];
+    S.speed = next; v.playbackRate = next; savePref();
+    $('btnSpeed').textContent = next + '×';
+    toast('倍速 ' + next + '×');
+    reveal();
+  };
+  $('btnDirP').onclick = () => { $('dir').classList.add('on'); renderDir(); clearTimeout(hideTimer); };
+  $('dClose').onclick = () => { $('dir').classList.remove('on'); reveal(); };
+  $('dAdd').onclick = () => openEditor(null, true);
+  $('dsearch').oninput = renderDir;
+  $('btnAdjust').onclick = () => {
+    const c = chapterAt(v.currentTime);
+    if (!c) { toast('当前位置没有书签'); return; }
+    openEditor(c.mark, true);
+  };
+
+  // 点击画面：显示/隐藏控制
+  $('tapLayer').addEventListener('click', () => {
+    if ($('hud').classList.contains('on')) conceal(); else reveal();
+  });
+
+  // 进度条
+  const seek = $('seek');
+  seek.addEventListener('input', () => {
+    if (!isFinite(v.duration) || v.duration <= 0) return;
+    S.scrubbing = true;
+    $('tNow').textContent = fmt((Number(seek.value) / 1000) * v.duration);
+  });
+  seek.addEventListener('change', () => {
+    if (!isFinite(v.duration) || v.duration <= 0) return;
+    v.currentTime = (Number(seek.value) / 1000) * v.duration;
+    S.scrubbing = false;
+    reveal();
+  });
+
+  // 视频事件
+  v.addEventListener('error', () => {
+    const it = S.files[S.i];
+    if (!it || !it.opfs || it._triedBlob || !v.getAttribute('src')) return;
+    it._triedBlob = true;
+    const t = v.currentTime || 0;
+    opfsBlobUrl(it).then(u => {
+      if (S.files[S.i] !== it) return;
+      it._blob = u;
+      v.src = u;
+      try { if (t > 0) v.currentTime = t; } catch (e) {}
+      v.play().catch(() => {});
+    }).catch(() => {});
+  });
+  v.addEventListener('timeupdate', tick);
+  v.addEventListener('play', () => {
+    $('btnPlay').textContent = '❚❚';
+    try { document.body.classList.add('playing'); } catch (e) {}
+  });
+  v.addEventListener('pause', () => {
+    $('btnPlay').textContent = '▶';
+    saveProgress();
+    reveal();
+    try { document.body.classList.remove('playing'); } catch (e) {}
+  });
+  v.addEventListener('loadedmetadata', () => {
+    const it = S.files[S.i];
+    if (it && isFinite(v.duration)) { it.dur = v.duration; }
+    $('tAll').textContent = fmt(v.duration);
+  });
+  v.addEventListener('ended', () => {
+    const it = S.files[S.i];
+    // 重复书签：回到本章开头继续
+    if (S.pinned) {
+      const c = chapterAt(isFinite(v.duration) ? v.duration : 0, S.pinned);
+      if (c) {
+        v.currentTime = c.mark.t + 0.01;
+        v.play().catch(() => {});
+        return;
+      }
+    }
+    if (it) { S.lib.progress[it.key] = 0; saveLib(); }
+    if (S.mode === 2) { v.currentTime = 0; v.play().catch(() => {}); }
+    else if (S.mode === 3 || (S.mode === 1 && S.i < S.files.length - 1)) {
+      openMovie((S.i + 1) % S.files.length);
+    }
+  });
+
+  // 编辑器
+  $('sCancel').onclick = closeEditor;
+  $('sSave').onclick = saveMark;
+  $('mask').addEventListener('click', e => { if (e.target === $('mask')) closeEditor(); });
+  $('sTime').addEventListener('input', () => { $('sErr').textContent = ''; });
+  $('sUseNow').onclick = () => { $('sTime').value = fmt(v.currentTime); $('sErr').textContent = ''; };
+  document.querySelectorAll('#sheet .quick [data-d]').forEach(b => {
+    b.onclick = () => {
+      const cur = parseTime($('sTime').value);
+      const base = cur == null ? 0 : cur;
+      $('sTime').value = fmt(Math.max(0, base + Number(b.dataset.d)));
+      $('sErr').textContent = '';
+    };
+  });
+  $('sName').addEventListener('keydown', e => { if (e.key === 'Enter') saveMark(); });
+  $('sTime').addEventListener('keydown', e => { if (e.key === 'Enter') saveMark(); });
+
+  // 离开页面时保存
+  window.addEventListener('pagehide', saveProgress);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveProgress(); });
+
+  // 键盘（外接键盘）
+  document.addEventListener('keydown', e => {
+    if (!$('play').classList.contains('on')) return;
+    if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'ArrowLeft') { v.currentTime = Math.max(0, v.currentTime - 10); reveal(); }
+    else if (e.key === 'ArrowRight') { v.currentTime = Math.min(v.duration || 0, v.currentTime + 10); reveal(); }
+    else if (e.key === 'Escape') { if ($('mask').classList.contains('on')) closeEditor(); else closePlayer(); }
+  });
+
+  // 防止 iOS 双击缩放
+  let lastTouch = 0;
+  document.addEventListener('touchend', e => {
+    const now = Date.now();
+    if (now - lastTouch < 300) e.preventDefault();
+    lastTouch = now;
+  }, { passive: false });
+}
+
+/* ---------------- 启动 ---------------- */
+function boot() {
+  loadLib();
+  loadDisk();
+  syncDiskFiles();
+  bind();
+  $('btnSpeed').textContent = S.speed + '×';
+  v.playbackRate = S.speed;
+  renderLib();
+  renderMarks();
+  updateModeLabel();
+  setView('lib');
+
+  // 检查浏览器存储（存进九瓶）
+  initOpfs().then(() => {
+    applyServerUI();
+    renderLib();
+  });
+
+  tryServer().then(ok => {
+    if (!ok) { syncDiskFiles(); renderLib(); }
+  });
+
+  // 部署到 https（或本机 localhost）时才启用离线缓存与 OPFS 读取
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready).catch(() => {});
+  }
+}
+boot();
+</script>
+</body>
+</html>
