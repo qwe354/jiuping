@@ -1,0 +1,15 @@
+{
+  "name": "九瓶 · 学习播放器",
+  "short_name": "九瓶",
+  "description": "本地视频学习播放器：书签、章节跳转、离线观看",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1117",
+  "theme_color": "#0b141c",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
