@@ -5,7 +5,7 @@
    2. 拦截 ./opfs/<id> 的请求，从浏览器存储（OPFS）读出视频，
       支持 Range（拖动进度条）。
 */
-const CACHE = 'jiuping-v6';
+const CACHE = 'jiuping-v7';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './opfs-worker.js'];
 
 self.addEventListener('install', e => {
