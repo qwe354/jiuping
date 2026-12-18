@@ -7,7 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="九瓶网页版">
-<meta name="theme-color" content="#0d1117">
+<meta name="application-name" content="九瓶">
+<meta name="theme-color" content="#0b141c">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
 <meta name="format-detection" content="telephone=no">
 <title>九瓶网页版</title>
 <style>
@@ -39,23 +43,30 @@ input{font:inherit;color:inherit}
 #search:focus{border-color:var(--mint)}
 
 /* ---------- 视频库 ---------- */
-#libScroll{flex:1;overflow-y:auto;padding:16px 14px 40px;-webkit-overflow-scrolling:touch}
-.folder{margin:0 0 22px}
-.folder h2{font-size:14px;color:var(--dim);font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+#courses{display:flex;gap:8px;padding:10px 14px 4px;overflow-x:auto;-webkit-overflow-scrolling:touch;flex:0 0 auto;scrollbar-width:none}
+#courses::-webkit-scrollbar{display:none}
+#courses:empty{display:none}
+#courses .chip{flex:0 0 auto;padding:7px 13px;border-radius:999px;background:#18222e;color:#9fb0c2;font-size:13px;border:1px solid #22303f;white-space:nowrap}
+#courses .chip.on{background:var(--mint);color:#06231e;font-weight:600;border-color:var(--mint)}
+#courses .chip i{font-style:normal;opacity:.65;margin-left:5px;font-size:12px}
+#libScroll{flex:1;overflow-y:auto;padding:14px 14px 40px;-webkit-overflow-scrolling:touch}
+.folder{margin:0 0 20px}
+.folder h2{font-size:14px;color:var(--dim);font-weight:600;margin:0 0 9px;display:flex;align-items:center;gap:8px}
 .folder h2 span{font-weight:400;opacity:.7}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.more{display:block;width:100%;margin-top:11px;padding:12px;border-radius:11px;background:var(--card2);color:var(--mint);font-size:13px;border:1px solid #24303f}
+.folder h2 .cedit{margin-left:auto;color:var(--mint);font-size:12px;font-weight:400;padding:4px 9px;border-radius:7px;background:#18222e;border:1px solid #22303f}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+.more{display:block;width:100%;margin-top:10px;padding:11px;border-radius:11px;background:var(--card2);color:var(--mint);font-size:13px;border:1px solid #24303f}
 .more:active{background:#233040}
-.card{background:var(--card);border-radius:14px;overflow:hidden;text-align:left;display:block;width:100%;border:1px solid #1b2430}
+.card{background:var(--card);border-radius:11px;overflow:hidden;text-align:left;display:block;width:100%;border:1px solid #1b2430}
 .card:active{background:var(--card2)}
 .thumb{position:relative;aspect-ratio:16/9;background:#0a1016;overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#2c3a4a;font-size:30px}
-.thumb .dur{position:absolute;right:7px;bottom:7px;background:rgba(0,0,0,.72);border-radius:5px;padding:1px 6px;font-size:11px;font-variant-numeric:tabular-nums}
-.thumb .mk{position:absolute;left:7px;top:7px;background:rgba(127,227,200,.92);color:#06231e;border-radius:5px;padding:1px 6px;font-size:11px;font-weight:600}
-.card .meta{padding:9px 11px 11px}
-.card .name{font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
-.card .sub{font-size:12px;color:var(--dim);margin-top:4px;font-variant-numeric:tabular-nums}
+.thumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#2c3a4a;font-size:24px}
+.thumb .dur{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.72);border-radius:4px;padding:1px 5px;font-size:10.5px;font-variant-numeric:tabular-nums}
+.thumb .mk{position:absolute;left:5px;top:5px;background:rgba(127,227,200,.92);color:#06231e;border-radius:4px;padding:1px 5px;font-size:10.5px;font-weight:600}
+.card .meta{padding:7px 8px 8px}
+.card .name{font-size:12.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.card .sub{font-size:11px;color:var(--dim);margin-top:3px;font-variant-numeric:tabular-nums}
 #empty{color:var(--dim);text-align:center;padding:80px 20px;line-height:2}
 #empty b{display:block;font-size:17px;color:var(--fg);margin-bottom:8px}
 #empty kbd{background:var(--card2);border-radius:6px;padding:2px 8px;font-size:13px;font-family:inherit}
@@ -174,6 +185,10 @@ input{font:inherit;color:inherit}
   border-top:1px solid #263444;animation:up .22s ease-out}
 #ssheet h3{margin:0 0 10px;font-size:17px}
 #ssheet p{margin:0 0 14px;color:var(--dim);font-size:13px;line-height:1.7}
+.sfield{display:block;margin:0 0 12px}
+.sfield span{display:block;font-size:12px;color:var(--dim);margin-bottom:6px}
+.sfield input{width:100%;background:#1a2431;border:1px solid var(--line);border-radius:11px;padding:12px;outline:none;font-size:16px}
+.sfield input:focus{border-color:var(--mint)}
 .sbtn{display:block;width:100%;padding:15px;border-radius:12px;background:#1d2733;margin-bottom:10px;font-size:16px;text-align:center}
 .sbtn:active{background:#26333f}
 .sfoot{font-size:12px!important;opacity:.75;margin-top:2px!important}
@@ -187,17 +202,41 @@ input{font:inherit;color:inherit}
 .spb i{display:block;height:100%;width:0;background:var(--mint);transition:width .2s}
 .spx{font-size:12px;color:var(--dim);margin-top:8px;text-align:right;font-variant-numeric:tabular-nums}
 
-.xdel{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);color:#cfdae6;font-size:12px;display:flex;align-items:center;justify-content:center}
+.xdel{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);color:#cfdae6;font-size:11px;display:flex;align-items:center;justify-content:center}
 
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translate(-50%,10px);z-index:95;
   background:rgba(28,38,50,.97);border:1px solid #2b3a4c;border-radius:12px;padding:11px 18px;font-size:14px;
   opacity:0;pointer-events:none;transition:.2s;max-width:86vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 首次打开的致谢 */
+#thanks{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:100;display:none;align-items:center;justify-content:center;padding:22px}
+#thanks.on{display:flex}
+#thanksBox{width:min(430px,100%);background:#141c26;border:1px solid #263444;border-radius:18px;padding:24px 22px 20px;box-shadow:0 18px 50px rgba(0,0,0,.5);animation:up .25s ease-out}
+#thanksBox .tk{font-size:12px;letter-spacing:.14em;color:var(--mint);font-weight:600;margin-bottom:10px}
+#thanksBox h3{margin:0 0 12px;font-size:19px;font-weight:600}
+#thanksBox p{margin:0 0 12px;font-size:14px;line-height:1.85;color:#c3d0dd}
+#thanksBox p b{color:var(--mint);font-weight:600}
+#thanksBox .tfoot{font-size:12px;color:var(--dim);line-height:1.7;margin:0 0 16px}
+#thanksBox button{display:block;width:100%;padding:14px;border-radius:12px;background:var(--mint);color:#06231e;font-size:16px;font-weight:600}
+
+/* 使用说明 */
+#helpMask{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:92;display:none;align-items:flex-end;justify-content:center}
+#helpMask.on{display:flex}
+#helpSheet{width:min(560px,100%);max-height:86vh;overflow-y:auto;background:#141c26;border-radius:18px 18px 0 0;padding:20px 20px calc(env(safe-area-inset-bottom) + 18px);border-top:1px solid #263444;animation:up .22s ease-out}
+#helpSheet h3{margin:0 0 14px;font-size:17px}
+#helpSheet ol{margin:0;padding:0;list-style:none;counter-reset:h}
+#helpSheet li{position:relative;padding:0 0 14px 30px;font-size:14px;line-height:1.75;color:#c3d0dd;counter-increment:h}
+#helpSheet li::before{content:counter(h);position:absolute;left:0;top:2px;width:21px;height:21px;border-radius:50%;background:rgba(127,227,200,.16);color:var(--mint);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+#helpSheet li b{color:var(--fg);font-weight:600}
+#helpSheet .hk{display:inline-block;background:var(--card2);border-radius:5px;padding:0 6px;font-size:13px}
+#helpSheet .hclose{display:block;width:100%;padding:14px;border-radius:12px;background:var(--mint);color:#06231e;font-size:16px;font-weight:600;margin-top:4px}
+
 @media (max-width:700px){
-  #bar{flex-wrap:wrap;padding:8px 10px}
+  #bar{flex-wrap:wrap;padding:8px 10px;gap:8px}
   #bar h1{font-size:18px}
   #search{flex:1 1 100%;order:9}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 }
 </style>
 </head>
@@ -215,7 +254,9 @@ input{font:inherit;color:inherit}
     <input id="search" type="search" placeholder="搜索视频" autocomplete="off">
     <button class="btn" id="btnPick">临时打开</button>
     <button class="btn mint" id="btnStore">存进九瓶</button>
+    <button class="btn" id="btnHelp">说明</button>
   </div>
+  <div id="courses"></div>
   <div id="libScroll"><div id="libInner"></div></div>
   <input type="file" id="pickV" accept="video/*,.mp4,.m4v,.mov" multiple hidden>
   <input type="file" id="pickStoreV" multiple hidden>
@@ -311,6 +352,8 @@ input{font:inherit;color:inherit}
   <div id="ssheet">
     <h3>存进九瓶</h3>
     <p>选一次视频，存进这台设备里。<br>以后每次打开，它们直接就在列表里，不用再选。</p>
+    <label class="sfield"><span>这次存的属于哪门课？（可不填，方便在视频库里分组）</span>
+      <input id="sCourse" placeholder="例如：盗梦空间拉片 第1期" autocomplete="off"></label>
     <button id="sPickV" class="sbtn">选择视频（可以多选）</button>
     <button id="sPickD" class="sbtn">选择文件夹</button>
     <p class="sfoot">视频只存在这台设备里，不上传、不联网也能看。</p>
@@ -324,6 +367,35 @@ input{font:inherit;color:inherit}
     <div class="spn" id="spName"></div>
     <div class="spb"><i id="spFill"></i></div>
     <div class="spx" id="spNum">0%</div>
+  </div>
+</div>
+
+<!-- ================= 使用说明 ================= -->
+<div id="helpMask">
+  <div id="helpSheet">
+    <h3>使用说明</h3>
+    <ol>
+      <li><b>装到桌面：</b>用 Safari 打开本页 → 点分享 → <span class="hk">添加到主屏幕</span>，以后从桌面图标打开，断网也能用。</li>
+      <li><b>存进九瓶：</b>点右上角「存进九瓶」→ 先填课程名（方便分组）→ 选视频（可多选）→ 等进度条走完。只选这一次，以后打开直接就在列表里。</li>
+      <li><b>临时打开：</b>只想看一次、不存入的，用「临时打开」，离开后再看要重新选。</li>
+      <li><b>学习书签：</b>播放时点 <span class="hk">＋书签</span> 记下重点；底部半透明书签条常驻，点书签直接跳到该位置；再点一次当前书签可改名、改时间。</li>
+      <li><b>整理与删除：</b>视频库顶部按课程筛选，或直接搜索文件名；卡片右上角 ✕ 可从九瓶移除（释放空间，书签保留）。</li>
+      <li><b>换设备搬书签：</b>在「时间书签」页点「导出」，把导出的文件发到新设备，再用「导入」并指定视频即可。</li>
+      <li><b>隐私：</b>视频只存在这台设备里，不上传；书签也只存在本机。</li>
+    </ol>
+    <button class="hclose" id="helpClose">明白了</button>
+  </div>
+</div>
+
+<!-- ================= 首次打开的致谢 ================= -->
+<div id="thanks">
+  <div id="thanksBox">
+    <div class="tk">致 谢</div>
+    <h3>感谢「斜阳近黄昏」</h3>
+    <p>九瓶的灵感来自<b>斜阳近黄昏</b>制作的安卓视频播放器。<br>
+    书签学习、章节跳转这些好用的交互思路受到他的启发，网页版由九瓶独立写成，与原作者无关。</p>
+    <p class="tfoot">谢谢他的作品带给我的想法。</p>
+    <button id="thanksOk">知道了</button>
   </div>
 </div>
 
@@ -360,7 +432,8 @@ const S = {
   rootName: '',
   expanded: new Set(),       // 库里已展开全部视频的文件夹
   disk: [],                  // 已存进九瓶（浏览器存储 OPFS）的视频
-  opfsReady: false           // 浏览器是否支持存进九瓶
+  opfsReady: false,          // 浏览器是否支持存进九瓶
+  course: ''                 // 视频库当前筛选的课程（'' = 全部）
 };
 
 /* ---------------- 基础工具 ---------------- */
@@ -647,11 +720,12 @@ function saveCovers() {
 }
 
 function diskToFile(d) {
+  const course = d.course || '未分类';
   return {
     key: 'opfs:' + d.id,
     name: d.name,
-    path: '九瓶库/' + d.name,
-    dir: '九瓶库',
+    path: course + '/' + d.name,
+    dir: course,
     size: d.size,
     mime: d.mime || mimeOf(d.name),
     url: './opfs/' + d.id + '?t=' + encodeURIComponent(d.mime || mimeOf(d.name)),
@@ -733,35 +807,85 @@ async function opfsBlobUrl(it) {
 function probeFile(file) {
   return new Promise(resolve => {
     const vv = document.createElement('video');
-    vv.muted = true; vv.playsInline = true; vv.preload = 'metadata';
+    vv.muted = true; vv.defaultMuted = true; vv.playsInline = true;
+    vv.setAttribute('playsinline', ''); vv.setAttribute('webkit-playsinline', '');
+    vv.preload = 'auto';
     const u = URL.createObjectURL(file);
-    vv.src = u;
-    let done = false;
+    let done = false, tried = false;
     const finish = out => {
       if (done) return;
       done = true;
-      try { vv.removeAttribute('src'); vv.load(); } catch (e) {}
+      try { vv.pause(); vv.removeAttribute('src'); vv.load(); } catch (e) {}
       try { URL.revokeObjectURL(u); } catch (e) {}
       resolve(out);
     };
-    vv.onloadeddata = () => {
-      try {
-        vv.currentTime = Math.min(Math.max(1, (vv.duration || 4) * 0.08), Math.max(0.1, (vv.duration || 4) - 1));
-      } catch (e) { finish({ dur: vv.duration || 0, cover: '' }); }
-    };
-    vv.onseeked = () => {
+    const snap = () => {
       let cover = '';
       try {
-        const c = document.createElement('canvas');
-        c.width = 256; c.height = 144;
-        c.getContext('2d').drawImage(vv, 0, 0, 256, 144);
-        cover = c.toDataURL('image/jpeg', 0.5);
+        if (vv.videoWidth > 0) {
+          const c = document.createElement('canvas');
+          const w = 256, h = Math.max(1, Math.round(w * (vv.videoHeight || 9) / (vv.videoWidth || 16)));
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(vv, 0, 0, w, h);
+          cover = c.toDataURL('image/jpeg', 0.52);
+          if (!cover || cover.length < 200) cover = '';
+        }
       } catch (e) {}
       finish({ dur: isFinite(vv.duration) ? vv.duration : 0, cover });
     };
+    const seekSnap = () => {
+      if (tried) return; tried = true;
+      try {
+        const d = isFinite(vv.duration) && vv.duration > 0 ? vv.duration : 4;
+        vv.currentTime = Math.min(Math.max(0.5, d * 0.08), Math.max(0.1, d - 1));
+      } catch (e) { snap(); }
+    };
+    vv.onloadedmetadata = () => {
+      try { const p = vv.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+      seekSnap();
+    };
+    vv.onseeked = snap;
+    vv.onloadeddata = () => { if (!tried) seekSnap(); };
     vv.onerror = () => finish({ dur: 0, cover: '' });
-    setTimeout(() => finish({ dur: isFinite(vv.duration) ? vv.duration : 0, cover: '' }), 5000);
+    vv.src = u;
+    try { vv.load(); } catch (e) {}
+    // 兜底：有些系统 seek 事件不一定来，等一会儿有画面就直接截
+    setTimeout(() => { if (!done && vv.videoWidth > 0 && vv.readyState >= 2) snap(); }, 4000);
+    setTimeout(() => snap(), 8000);
   });
+}
+
+/* 播放过程中顺手给没封面的已存视频补一张封面 */
+let coverCapBusy = false;
+function captureCoverOnPlay() {
+  if (coverCapBusy || S.i < 0) return;
+  const it = S.files[S.i];
+  if (!it || !it.opfs || COVERS[it.id]) return;
+  if (!v.videoWidth || v.currentTime < 0.4 || v.readyState < 2) return;
+  coverCapBusy = true;
+  try {
+    const c = document.createElement('canvas');
+    const w = 256, h = Math.max(1, Math.round(w * v.videoHeight / v.videoWidth));
+    c.width = w; c.height = h;
+    c.getContext('2d').drawImage(v, 0, 0, w, h);
+    const cover = c.toDataURL('image/jpeg', 0.52);
+    if (cover && cover.length > 200) {
+      COVERS[it.id] = cover;
+      it.cover = cover;
+      saveCovers();
+      const card = document.querySelector(`.card[data-key="${it.key}"]`);
+      if (card) {
+        const th = card.querySelector('.thumb');
+        const ph = th && th.querySelector('.ph');
+        if (th && ph) {
+          const img = document.createElement('img');
+          img.src = cover; img.alt = '';
+          ph.replaceWith(img);
+        }
+      }
+    }
+  } catch (e) {}
+  setTimeout(() => { coverCapBusy = false; }, 1500);
 }
 
 /* ---- 入库存档 ---- */
@@ -787,7 +911,7 @@ function looksLikeVideo(f) {
   return true; // 认不出类型的，先收下，能不能播交给播放器判断
 }
 
-async function storeFiles(list) {
+async function storeFiles(list, courseHint) {
   if (storing) { toast('正在存入，稍等一下'); return; }
   const arr = [...list];
   const vids = arr.filter(looksLikeVideo);
@@ -797,6 +921,15 @@ async function storeFiles(list) {
     return;
   }
   if (!S.opfsReady) { toast('这个浏览器不支持存进九瓶'); return; }
+
+  // 课程名：优先用输入框里的；选文件夹时用文件夹名；都没有就归到“未分类”
+  let course = String(courseHint || '').trim();
+  if (!course) {
+    const rel = (arr.find(f => f && f.webkitRelativePath) || {}).webkitRelativePath || '';
+    if (rel && rel.includes('/')) course = rel.split('/')[0];
+  }
+  if (!course) course = '未分类';
+  course = course.slice(0, 40);
 
   storing = true;
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
@@ -816,7 +949,7 @@ async function storeFiles(list) {
       const meta = {
         id, name: file.name, size: file.size,
         mime: file.type || mimeOf(file.name),
-        added: Date.now(), dur: 0
+        added: Date.now(), dur: 0, course
       };
       S.disk.push(meta);
       saveDisk();
@@ -837,7 +970,7 @@ async function storeFiles(list) {
   const moved = remountMarks();
   renderLib();
   renderMarks();
-  toast(`已存进九瓶 ${ok} 个` + (skip ? `，跳过 ${skip} 个已有的` : '') + (fail ? `，失败 ${fail} 个${lastErr ? '（' + lastErr + '）' : ''}` : '') + (moved ? `，接上 ${moved} 个书签` : ''));
+  toast(`已存进九瓶 ${ok} 个（${course}）` + (skip ? `，跳过 ${skip} 个已有的` : '') + (fail ? `，失败 ${fail} 个${lastErr ? '（' + lastErr + '）' : ''}` : '') + (moved ? `，接上 ${moved} 个书签` : ''));
 }
 
 async function removeStored(id) {
@@ -880,13 +1013,36 @@ async function initOpfs() {
   if (b) b.style.display = S.opfsReady ? '' : 'none';
 }
 
+function renderCourses() {
+  const bar = $('courses');
+  if (!bar) return;
+  if (S.srv) { bar.innerHTML = ''; return; }
+  const cnt = new Map();
+  for (const f of S.files) {
+    const d = f.dir || '';
+    if (!d) continue;
+    cnt.set(d, (cnt.get(d) || 0) + 1);
+  }
+  const dirs = [...cnt.keys()].sort((a, b) => a.localeCompare(b, 'zh-Hans-CN'));
+  if (S.course && !cnt.has(S.course)) S.course = '';
+  if (dirs.length < 1) { bar.innerHTML = ''; return; }
+  let html = `<button class="chip${S.course ? '' : ' on'}" data-course="">全部<i>${S.files.length}</i></button>`;
+  for (const d of dirs) {
+    html += `<button class="chip${S.course === d ? ' on' : ''}" data-course="${esc(d)}">${esc(baseName(d))}<i>${cnt.get(d)}</i></button>`;
+  }
+  bar.innerHTML = html;
+  bar.querySelectorAll('.chip').forEach(b => {
+    b.onclick = () => { S.course = b.dataset.course || ''; renderLib(); };
+  });
+}
+
 /* ---------------- 视频库渲染 ---------------- */
 function renderLib() {
   $('cntLib').textContent = S.files.length || '';
   const wrap = $('libInner');
   const q = S.q.trim().toLowerCase();
-
   if (!S.files.length) {
+    renderCourses();
     if (S.srv) {
       wrap.innerHTML = `<div id="empty"><b>素材文件夹里没有视频</b>
         正在读取：<kbd>${esc(S.rootName || '素材目录')}</kbd><br><br>
@@ -911,9 +1067,11 @@ function renderLib() {
     return;
   }
 
-  const list = S.files.filter(f => !q || f.path.toLowerCase().includes(q));
+  renderCourses();
+  let list = S.files.filter(f => !q || f.path.toLowerCase().includes(q));
+  if (S.course) list = list.filter(f => (f.dir || '') === S.course);
   if (!list.length) {
-    wrap.innerHTML = `<div id="empty"><b>没有匹配的视频</b>换个关键词试试。</div>`;
+    wrap.innerHTML = `<div id="empty"><b>没有匹配的视频</b>换个关键词，或点上方“全部”看看别的课程。</div>`;
     return;
   }
 
@@ -933,7 +1091,7 @@ function renderLib() {
     const label = d ? baseName(d) : (S.srv ? (S.rootName || '根目录') : '单独导入');
     const all = S.expanded.has(d) || q;
     const shown = all ? items : items.slice(0, LIMIT);
-    html += `<div class="folder"><h2>${esc(label)} <span>${items.length}</span></h2><div class="grid">`;
+    html += `<div class="folder"><h2>${esc(label)} <span>${items.length}</span>${(!S.srv && d) ? `<button class="cedit" data-cedit="${esc(d)}">改名</button>` : ''}</h2><div class="grid">`;
     for (const f of shown) html += cardHTML(f);
     html += '</div>';
     if (!all && items.length > LIMIT) {
@@ -947,6 +1105,24 @@ function renderLib() {
     b.addEventListener('click', () => {
       S.expanded.add(b.dataset.d);
       renderLib();
+    });
+  });
+
+  // 课程改名（把「未分类」归到某门课）
+  wrap.querySelectorAll('.cedit').forEach(b => {
+    b.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const old = b.dataset.cedit;
+      const nn = prompt(`把课程「${old}」改成：`, old === '未分类' ? '' : old);
+      if (nn == null) return;
+      const name = String(nn).trim().slice(0, 40);
+      if (!name || name === old) return;
+      let n = 0;
+      for (const d of S.disk) if ((d.course || '未分类') === old) { d.course = name; n++; }
+      saveDisk(); syncDiskFiles();
+      if (S.course === old) S.course = name;
+      renderLib();
+      toast(`已改名为「${name}」（${n} 个视频）`);
     });
   });
 
@@ -1245,6 +1421,7 @@ let lastSave = 0;
 function tick() {
   if (S.i < 0 || !S.files.length) return;
   const t = v.currentTime;
+  captureCoverOnPlay();
 
   // 重复书签：越界即回卷
   if (S.pinned) {
@@ -1484,6 +1661,12 @@ function cycleMode() {
 
 /* ---------------- 事件绑定 ---------------- */
 function bind() {
+  // 首次致谢
+  $('thanksOk').onclick = () => {
+    $('thanks').classList.remove('on');
+    try { localStorage.setItem('jiuping.thanks.v1', '1'); } catch (e) {}
+  };
+
   // 顶栏
   $('tabLib').onclick = () => setView('lib');
   $('tabMk').onclick = () => setView('marks');
@@ -1497,9 +1680,24 @@ function bind() {
   $('smask').onclick = e => { if (e.target === $('smask')) $('smask').classList.remove('on'); };
   $('sPickV').onclick = () => { $('smask').classList.remove('on'); $('pickStoreV').click(); };
   $('sPickD').onclick = () => { $('smask').classList.remove('on'); $('pickStoreD').click(); };
+  // 使用说明
+  $('btnHelp').onclick = () => $('helpMask').classList.add('on');
+  $('helpClose').onclick = () => $('helpMask').classList.remove('on');
+  $('helpMask').onclick = e => { if (e.target === $('helpMask')) $('helpMask').classList.remove('on'); };
+
   // 先把文件列表拷成数组，再清空 input（清空会把 FileList 一起清掉）
-  $('pickStoreV').onchange = e => { const fs = Array.from(e.target.files || []); e.target.value = ''; storeFiles(fs); };
-  $('pickStoreD').onchange = e => { const fs = Array.from(e.target.files || []); e.target.value = ''; storeFiles(fs); };
+  $('pickStoreV').onchange = e => {
+    const c = ($('sCourse').value || '').trim();
+    const fs = Array.from(e.target.files || []);
+    e.target.value = ''; $('sCourse').value = '';
+    storeFiles(fs, c);
+  };
+  $('pickStoreD').onchange = e => {
+    const c = ($('sCourse').value || '').trim();
+    const fs = Array.from(e.target.files || []);
+    e.target.value = ''; $('sCourse').value = '';
+    storeFiles(fs, c);
+  };
 
   // iPad / iPhone 的系统文件选择器不能“选文件夹”，只留「选择视频」，并提示可以进文件夹后多选
   try {
@@ -1720,6 +1918,11 @@ function boot() {
   renderMarks();
   updateModeLabel();
   setView('lib');
+
+  // 首次打开显示致谢（只出现一次，点「知道了」后不再出现）
+  try {
+    if (!localStorage.getItem('jiuping.thanks.v1')) $('thanks').classList.add('on');
+  } catch (e) {}
 
   // 检查浏览器存储（存进九瓶）
   initOpfs().then(() => {
