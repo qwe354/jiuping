@@ -218,7 +218,7 @@ input{font:inherit;color:inherit}
   </div>
   <div id="libScroll"><div id="libInner"></div></div>
   <input type="file" id="pickV" accept="video/*,.mp4,.m4v,.mov" multiple hidden>
-  <input type="file" id="pickStoreV" accept="video/*,.mp4,.m4v,.mov,.mkv,.avi" multiple hidden>
+  <input type="file" id="pickStoreV" multiple hidden>
   <input type="file" id="pickStoreD" webkitdirectory directory multiple hidden>
 </section>
 
@@ -776,10 +776,26 @@ function spShow(title, name, frac) {
 }
 function spHide() { $('sprog').classList.remove('on'); }
 
+/* 判断是不是视频：iPad 上文件选择器给的 type 经常是空的，不能只信 type */
+const NONVIDEO_EXT = /\.(jpe?g|png|gif|webp|heic|heif|bmp|tiff?|pdf|txt|md|srt|ass|ssa|vtt|nfo|docx?|xlsx?|pptx?|zip|rar|7z|tar|gz|mp3|m4a|wav|flac|aac|ogg|opus|json|html?|css|js|exe|dmg|apk)$/i;
+function looksLikeVideo(f) {
+  if (!f || !f.size) return false;
+  if (f.type && f.type.startsWith('video')) return true;
+  if (VIDEO_EXT.test(f.name || '')) return true;
+  if (f.type && /^(image|audio|text)\//.test(f.type)) return false;
+  if (NONVIDEO_EXT.test(f.name || '')) return false;
+  return true; // 认不出类型的，先收下，能不能播交给播放器判断
+}
+
 async function storeFiles(list) {
   if (storing) { toast('正在存入，稍等一下'); return; }
-  const vids = [...list].filter(f => f && (f.type.startsWith('video') || VIDEO_EXT.test(f.name)));
-  if (!vids.length) { toast('没有找到可播放的视频文件'); return; }
+  const arr = [...list];
+  const vids = arr.filter(looksLikeVideo);
+  if (!vids.length) {
+    const f0 = arr[0];
+    toast(f0 ? `没有找到可播放的视频文件（${f0.name || '无名'} / ${f0.type || '类型未知'}）` : '没有找到可播放的视频文件');
+    return;
+  }
   if (!S.opfsReady) { toast('这个浏览器不支持存进九瓶'); return; }
 
   storing = true;
@@ -1484,6 +1500,17 @@ function bind() {
   // 先把文件列表拷成数组，再清空 input（清空会把 FileList 一起清掉）
   $('pickStoreV').onchange = e => { const fs = Array.from(e.target.files || []); e.target.value = ''; storeFiles(fs); };
   $('pickStoreD').onchange = e => { const fs = Array.from(e.target.files || []); e.target.value = ''; storeFiles(fs); };
+
+  // iPad / iPhone 的系统文件选择器不能“选文件夹”，只留「选择视频」，并提示可以进文件夹后多选
+  try {
+    const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (IS_IOS) {
+      const d = $('sPickD');
+      if (d) d.style.display = 'none';
+      const f = document.querySelector('#ssheet .sfoot');
+      if (f) f.innerHTML = '点「选择视频」→ 进入文件夹 → 可一次多选多个视频。<br>视频只存在这台设备里，不上传、不联网也能看。';
+    }
+  } catch (e) {}
   $('search').oninput = e => { S.q = e.target.value; renderLib(); };
   $('msearch').oninput = e => { S.mq = e.target.value; renderMarks(); };
 
