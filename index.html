@@ -43,13 +43,24 @@ input{font:inherit;color:inherit}
 #search:focus{border-color:var(--mint)}
 
 /* ---------- 视频库 ---------- */
-#courses{display:flex;gap:8px;padding:10px 14px 4px;overflow-x:auto;-webkit-overflow-scrolling:touch;flex:0 0 auto;scrollbar-width:none}
-#courses::-webkit-scrollbar{display:none}
-#courses:empty{display:none}
-#courses .chip{flex:0 0 auto;padding:7px 13px;border-radius:999px;background:#18222e;color:#9fb0c2;font-size:13px;border:1px solid #22303f;white-space:nowrap}
-#courses .chip.on{background:var(--mint);color:#06231e;font-weight:600;border-color:var(--mint)}
-#courses .chip i{font-style:normal;opacity:.65;margin-left:5px;font-size:12px}
-#libScroll{flex:1;overflow-y:auto;padding:14px 14px 40px;-webkit-overflow-scrolling:touch}
+/* 分栏：左边课程列表，右边视频 */
+#libBody{display:flex;flex:1;min-height:0;overflow:hidden}
+#side{flex:0 0 196px;width:196px;border-right:1px solid var(--line);background:#0f151d;overflow-y:auto;padding:10px 8px 30px;-webkit-overflow-scrolling:touch}
+.srow{display:flex;align-items:center;gap:7px;width:100%;padding:10px;border-radius:10px;text-align:left;font-size:14px;color:#b3c2d2;margin-bottom:2px;line-height:1.3}
+.srow .ic{font-size:10px;opacity:.5;flex:0 0 auto}
+.srow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .n{font-size:12px;color:var(--dim);flex:0 0 auto;font-variant-numeric:tabular-nums}
+.srow.on{background:var(--card2);color:var(--fg);font-weight:600}
+.srow.on .n{color:var(--mint)}
+.srow:active{background:#1a2431}
+.sgroup{font-size:11px;color:var(--dim);padding:12px 10px 6px;letter-spacing:.05em}
+.sempty{font-size:12px;color:var(--dim);padding:10px}
+#libMain{flex:1;min-width:0;display:flex;flex-direction:column}
+#libHead{display:none;align-items:center;gap:10px;padding:12px 14px 0;flex:0 0 auto;min-height:30px}
+#libHead b{font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#libHead .hc{font-size:12px;color:var(--dim);white-space:nowrap}
+#libHead .cedit{margin-left:auto;color:var(--mint);font-size:12px;padding:5px 11px;border-radius:8px;background:#18222e;border:1px solid #22303f;flex:0 0 auto}
+#libScroll{flex:1;overflow-y:auto;padding:12px 14px 40px;-webkit-overflow-scrolling:touch}
 .folder{margin:0 0 20px}
 .folder h2{font-size:14px;color:var(--dim);font-weight:600;margin:0 0 9px;display:flex;align-items:center;gap:8px}
 .folder h2 span{font-weight:400;opacity:.7}
@@ -237,6 +248,10 @@ input{font:inherit;color:inherit}
   #bar h1{font-size:18px}
   #search{flex:1 1 100%;order:9}
   .grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+  #side{flex:0 0 126px;width:126px;padding:8px 5px 24px}
+  .srow{padding:8px 7px;font-size:13px;gap:5px}
+  .srow .ic{display:none}
+  .sgroup{padding:10px 7px 5px}
 }
 </style>
 </head>
@@ -256,8 +271,13 @@ input{font:inherit;color:inherit}
     <button class="btn mint" id="btnStore">存进九瓶</button>
     <button class="btn" id="btnHelp">说明</button>
   </div>
-  <div id="courses"></div>
-  <div id="libScroll"><div id="libInner"></div></div>
+  <div id="libBody">
+    <aside id="side"><div id="sideList"></div></aside>
+    <div id="libMain">
+      <div id="libHead"></div>
+      <div id="libScroll"><div id="libInner"></div></div>
+    </div>
+  </div>
   <input type="file" id="pickV" accept="video/*,.mp4,.m4v,.mov" multiple hidden>
   <input type="file" id="pickStoreV" multiple hidden>
   <input type="file" id="pickStoreD" webkitdirectory directory multiple hidden>
@@ -352,11 +372,11 @@ input{font:inherit;color:inherit}
   <div id="ssheet">
     <h3>存进九瓶</h3>
     <p>选一次视频，存进这台设备里。<br>以后每次打开，它们直接就在列表里，不用再选。</p>
-    <label class="sfield"><span>这次存的属于哪门课？（可不填，方便在视频库里分组）</span>
+    <label class="sfield"><span>课程名（可不填；选文件夹时会自动用文件夹名）</span>
       <input id="sCourse" placeholder="例如：盗梦空间拉片 第1期" autocomplete="off"></label>
     <button id="sPickV" class="sbtn">选择视频（可以多选）</button>
-    <button id="sPickD" class="sbtn">选择文件夹</button>
-    <p class="sfoot">视频只存在这台设备里，不上传、不联网也能看。</p>
+    <button id="sPickD" class="sbtn">选择文件夹（文件夹名当课程名）</button>
+    <p class="sfoot">视频只存在这台设备里，不上传、不联网也能看。<br>iPad 上如果点文件夹后只能进不能选：先在上面填好课程名，再进文件夹把视频全选，点右上角“打开”。</p>
     <button id="sClose" class="scancel">取消</button>
   </div>
 </div>
@@ -888,6 +908,56 @@ function captureCoverOnPlay() {
   setTimeout(() => { coverCapBusy = false; }, 1500);
 }
 
+/* ---- 已存视频的后台封面/时长补充（逐个慢慢来，不抢存入的速度） ---- */
+async function getOpfsFile(id) {
+  const root = await navigator.storage.getDirectory();
+  const dir = await root.getDirectoryHandle('jiuping');
+  const fh = await dir.getFileHandle(id);
+  return fh.getFile();
+}
+
+const diskProbeQ = [];
+let diskProbeBusy = false;
+let diskProbeFail = 0;
+function queueDiskProbe(meta) {
+  if (!meta || !meta.id) return;
+  if (COVERS[meta.id] && meta.dur) return;
+  diskProbeQ.push(meta);
+  pumpDiskProbe();
+}
+async function pumpDiskProbe() {
+  if (diskProbeBusy) return;
+  diskProbeBusy = true;
+  try {
+    while (diskProbeQ.length && diskProbeFail < 4) {
+      const m = diskProbeQ.shift();
+      if (COVERS[m.id] && m.dur) continue;
+      try {
+        const file = await getOpfsFile(m.id);
+        const pr = await probeFile(file);
+        let changed = false;
+        if (pr.cover && !COVERS[m.id]) { COVERS[m.id] = pr.cover; changed = true; }
+        if (pr.dur && !m.dur) { m.dur = pr.dur; changed = true; }
+        if (changed) {
+          saveCovers(); saveDisk();
+          const f = S.files.find(x => x.opfs && x.id === m.id);
+          if (f) {
+            f.cover = COVERS[m.id] || f.cover;
+            f.dur = m.dur || f.dur;
+            const card = document.querySelector(`.card[data-key="opfs:${m.id}"]`);
+            if (card) {
+              const th = card.querySelector('.thumb');
+              const ph = th && th.querySelector('.ph');
+              if (ph && f.cover) { const img = document.createElement('img'); img.src = f.cover; img.alt = ''; ph.replaceWith(img); }
+            }
+          }
+        }
+        if (pr.cover) diskProbeFail = 0; else diskProbeFail++;
+      } catch (e) { diskProbeFail++; }
+    }
+  } finally { diskProbeBusy = false; }
+}
+
 /* ---- 入库存档 ---- */
 let storing = false;
 
@@ -935,6 +1005,7 @@ async function storeFiles(list, courseHint) {
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
 
   let ok = 0, skip = 0, fail = 0, lastErr = '';
+  const fresh = [];
   spShow('正在存进九瓶…', '', 0);
 
   for (let k = 0; k < vids.length; k++) {
@@ -954,9 +1025,7 @@ async function storeFiles(list, courseHint) {
       S.disk.push(meta);
       saveDisk();
       ok++;
-      const pr = await probeFile(file);
-      if (pr.cover) { COVERS[id] = pr.cover; saveCovers(); }
-      if (pr.dur) { meta.dur = pr.dur; saveDisk(); }
+      fresh.push(meta);
     } catch (err) {
       fail++;
       lastErr = String((err && err.message) || err || '');
@@ -970,6 +1039,8 @@ async function storeFiles(list, courseHint) {
   const moved = remountMarks();
   renderLib();
   renderMarks();
+  // 封面和时长放后台慢慢补，不拖慢存入速度
+  for (const m of fresh) queueDiskProbe(m);
   toast(`已存进九瓶 ${ok} 个（${course}）` + (skip ? `，跳过 ${skip} 个已有的` : '') + (fail ? `，失败 ${fail} 个${lastErr ? '（' + lastErr + '）' : ''}` : '') + (moved ? `，接上 ${moved} 个书签` : ''));
 }
 
@@ -1007,43 +1078,77 @@ async function initOpfs() {
           if (S.disk.length !== before) { saveDisk(); syncDiskFiles(); }
         } catch (e) {}
       }
+      // 之前存进来还没有封面的，后台慢慢补（只试几秒一个，不影响使用）
+      if (S.opfsReady) setTimeout(() => {
+        for (const d of S.disk) if (!COVERS[d.id] || !d.dur) queueDiskProbe(d);
+      }, 1500);
     }
   } catch (e) { S.opfsReady = false; }
   const b = $('btnStore');
   if (b) b.style.display = S.opfsReady ? '' : 'none';
 }
 
-function renderCourses() {
-  const bar = $('courses');
-  if (!bar) return;
-  if (S.srv) { bar.innerHTML = ''; return; }
+function courseStats() {
   const cnt = new Map();
+  let singles = 0;
   for (const f of S.files) {
     const d = f.dir || '';
-    if (!d) continue;
+    if (!d) { singles++; continue; }
     cnt.set(d, (cnt.get(d) || 0) + 1);
   }
   const dirs = [...cnt.keys()].sort((a, b) => a.localeCompare(b, 'zh-Hans-CN'));
-  if (S.course && !cnt.has(S.course)) S.course = '';
-  if (dirs.length < 1) { bar.innerHTML = ''; return; }
-  let html = `<button class="chip${S.course ? '' : ' on'}" data-course="">全部<i>${S.files.length}</i></button>`;
+  return { cnt, dirs, singles };
+}
+
+function renderSide() {
+  const side = $('side'), sl = $('sideList');
+  if (!side || !sl) return;
+  if (S.srv || !S.files.length) { side.style.display = 'none'; return; }
+  side.style.display = '';
+  const { cnt, dirs, singles } = courseStats();
+  if (S.course && S.course !== '__none__' && !cnt.has(S.course)) S.course = '';
+  if (S.course === '__none__' && !singles) S.course = '';
+  const active = S.course || '';
+  let html = `<button class="srow${active === '' ? ' on' : ''}" data-c=""><span class="ic">▤</span><span class="nm">全部视频</span><span class="n">${S.files.length}</span></button>`;
+  html += `<div class="sgroup">课程</div>`;
   for (const d of dirs) {
-    html += `<button class="chip${S.course === d ? ' on' : ''}" data-course="${esc(d)}">${esc(baseName(d))}<i>${cnt.get(d)}</i></button>`;
+    html += `<button class="srow${active === d ? ' on' : ''}" data-c="${esc(d)}"><span class="ic">▸</span><span class="nm">${esc(baseName(d))}</span><span class="n">${cnt.get(d)}</span></button>`;
   }
-  bar.innerHTML = html;
-  bar.querySelectorAll('.chip').forEach(b => {
-    b.onclick = () => { S.course = b.dataset.course || ''; renderLib(); };
+  if (singles) {
+    html += `<button class="srow${active === '__none__' ? ' on' : ''}" data-c="__none__"><span class="ic">▸</span><span class="nm">单独导入</span><span class="n">${singles}</span></button>`;
+  }
+  if (!dirs.length && !singles) html += `<div class="sempty">还没有课程</div>`;
+  sl.innerHTML = html;
+  sl.querySelectorAll('.srow').forEach(b => {
+    b.onclick = () => { S.course = b.dataset.c || ''; renderLib(); };
   });
+}
+
+function renameCourse(old) {
+  if (!old || old === '__none__') return;
+  const nn = prompt(`把课程「${old}」改成：`, old === '未分类' ? '' : old);
+  if (nn == null) return;
+  const name = String(nn).trim().slice(0, 40);
+  if (!name || name === old) return;
+  let n = 0;
+  for (const d of S.disk) if ((d.course || '未分类') === old) { d.course = name; n++; }
+  saveDisk(); syncDiskFiles();
+  if (S.course === old) S.course = name;
+  renderLib();
+  toast(`已改名为「${name}」（${n} 个视频）`);
 }
 
 /* ---------------- 视频库渲染 ---------------- */
 function renderLib() {
   $('cntLib').textContent = S.files.length || '';
   const wrap = $('libInner');
+  const head = $('libHead');
   const q = S.q.trim().toLowerCase();
   if (!S.files.length) {
-    renderCourses();
+    renderSide();
+    head.style.display = 'none'; head.innerHTML = '';
     if (S.srv) {
+
       wrap.innerHTML = `<div id="empty"><b>素材文件夹里没有视频</b>
         正在读取：<kbd>${esc(S.rootName || '素材目录')}</kbd><br><br>
         把视频放进去之后，点右上角 <kbd>刷新</kbd>。</div>`;
@@ -1067,11 +1172,25 @@ function renderLib() {
     return;
   }
 
-  renderCourses();
+  renderSide();
   let list = S.files.filter(f => !q || f.path.toLowerCase().includes(q));
-  if (S.course) list = list.filter(f => (f.dir || '') === S.course);
+  if (S.course === '__none__') list = list.filter(f => !f.dir);
+  else if (S.course) list = list.filter(f => (f.dir || '') === S.course);
+
+  // 右侧标题栏：当前课程名 + 数量 + 改名
+  if (S.srv) {
+    head.style.display = 'none'; head.innerHTML = '';
+  } else {
+    const cname = S.course === '__none__' ? '单独导入' : (S.course || '全部视频');
+    head.style.display = 'flex';
+    head.innerHTML = `<b>${esc(cname)}</b><span class="hc">${list.length} 个视频</span>` +
+      ((S.course && S.course !== '__none__') ? `<button class="cedit" id="btnRenameCourse">改名</button>` : '');
+    const rb = $('btnRenameCourse');
+    if (rb) rb.onclick = () => renameCourse(S.course);
+  }
+
   if (!list.length) {
-    wrap.innerHTML = `<div id="empty"><b>没有匹配的视频</b>换个关键词，或点上方“全部”看看别的课程。</div>`;
+    wrap.innerHTML = `<div id="empty"><b>没有匹配的视频</b>换个关键词，或在左边换一门课看看。</div>`;
     return;
   }
 
@@ -1085,13 +1204,14 @@ function renderLib() {
   const dirs = [...groups.keys()].sort((a, b) => a.localeCompare(b, 'zh-Hans-CN'));
 
   const LIMIT = 24;
+  const singleView = !!S.course;   // 选中某门课 / 单独导入：直接铺网格
   let html = '';
   for (const d of dirs) {
     const items = groups.get(d);
     const label = d ? baseName(d) : (S.srv ? (S.rootName || '根目录') : '单独导入');
-    const all = S.expanded.has(d) || q;
+    const all = S.expanded.has(d) || q || singleView;
     const shown = all ? items : items.slice(0, LIMIT);
-    html += `<div class="folder"><h2>${esc(label)} <span>${items.length}</span>${(!S.srv && d) ? `<button class="cedit" data-cedit="${esc(d)}">改名</button>` : ''}</h2><div class="grid">`;
+    html += `<div class="folder">${singleView ? '' : `<h2>${esc(label)} <span>${items.length}</span></h2>`}<div class="grid">`;
     for (const f of shown) html += cardHTML(f);
     html += '</div>';
     if (!all && items.length > LIMIT) {
@@ -1105,24 +1225,6 @@ function renderLib() {
     b.addEventListener('click', () => {
       S.expanded.add(b.dataset.d);
       renderLib();
-    });
-  });
-
-  // 课程改名（把「未分类」归到某门课）
-  wrap.querySelectorAll('.cedit').forEach(b => {
-    b.addEventListener('click', ev => {
-      ev.stopPropagation();
-      const old = b.dataset.cedit;
-      const nn = prompt(`把课程「${old}」改成：`, old === '未分类' ? '' : old);
-      if (nn == null) return;
-      const name = String(nn).trim().slice(0, 40);
-      if (!name || name === old) return;
-      let n = 0;
-      for (const d of S.disk) if ((d.course || '未分类') === old) { d.course = name; n++; }
-      saveDisk(); syncDiskFiles();
-      if (S.course === old) S.course = name;
-      renderLib();
-      toast(`已改名为「${name}」（${n} 个视频）`);
     });
   });
 
@@ -1698,17 +1800,6 @@ function bind() {
     e.target.value = ''; $('sCourse').value = '';
     storeFiles(fs, c);
   };
-
-  // iPad / iPhone 的系统文件选择器不能“选文件夹”，只留「选择视频」，并提示可以进文件夹后多选
-  try {
-    const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (IS_IOS) {
-      const d = $('sPickD');
-      if (d) d.style.display = 'none';
-      const f = document.querySelector('#ssheet .sfoot');
-      if (f) f.innerHTML = '点「选择视频」→ 进入文件夹 → 可一次多选多个视频。<br>视频只存在这台设备里，不上传、不联网也能看。';
-    }
-  } catch (e) {}
   $('search').oninput = e => { S.q = e.target.value; renderLib(); };
   $('msearch').oninput = e => { S.mq = e.target.value; renderMarks(); };
 
