@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="九瓶网页版">
 <meta name="application-name" content="九瓶">
 <meta name="theme-color" content="#0b141c">
+<meta name="color-scheme" content="dark">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -17,7 +18,7 @@
 <style>
 :root{--bg:#0d1117;--card:#161d26;--card2:#1d2733;--fg:#eef3fa;--dim:#8fa3b8;--mint:#7fe3c8;--mint-d:#123a33;--line:#243040;--red:#ff6b6b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;height:100dvh;overflow:hidden}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#0d1117;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
   -webkit-text-size-adjust:100%;text-size-adjust:100%;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -2021,9 +2022,14 @@ function boot() {
     renderLib();
   });
 
-  tryServer().then(ok => {
-    if (!ok) { syncDiskFiles(); renderLib(); }
-  });
+  // 只有本机 / 局域网的 server.py 才探测媒体库；放在 GitHub 上就不发这个请求了
+  const hn = location.hostname;
+  const localMode = location.protocol === 'file:' || hn === 'localhost' || hn === '127.0.0.1' || /\.local$/i.test(hn);
+  if (localMode) {
+    tryServer().then(ok => {
+      if (!ok) { syncDiskFiles(); renderLib(); }
+    });
+  }
 
   // 部署到 https（或本机 localhost）时才启用离线缓存与 OPFS 读取
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

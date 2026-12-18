@@ -5,7 +5,7 @@
    2. 拦截 ./opfs/<id> 的请求，从浏览器存储（OPFS）读出视频，
       支持 Range（拖动进度条）。
 */
-const CACHE = 'jiuping-v5';
+const CACHE = 'jiuping-v6';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './opfs-worker.js'];
 
 self.addEventListener('install', e => {
@@ -86,15 +86,20 @@ self.addEventListener('fetch', e => {
 
   const isPage = req.mode === 'navigate' || /\/$|\/index\.html$/i.test(url.pathname);
   if (isPage) {
-    // 页面本身：先联网拿最新的，断网再用缓存
+    // 页面本身：先用缓存秒开（不再等网络），同时后台悄悄拉最新版放进缓存，下次打开生效
+    const netP = fetch(req, { cache: 'no-store' }).then(res => {
+      if (res && res.status === 200) {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+      }
+      return res;
+    }).catch(() => null);
+    e.waitUntil(netP.then(() => {}));
     e.respondWith(
-      fetch(req, { cache: 'no-store' }).then(res => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
-        }
-        return res;
-      }).catch(() => caches.match(req).then(h => h || caches.match('./')))
+      caches.open(CACHE).then(c => c.match(req).then(hit => hit || c.match('./'))).then(hit => {
+        if (hit) return hit;
+        return netP.then(res => res || new Response('离线，且还没有缓存', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }));
+      })
     );
     return;
   }
